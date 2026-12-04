@@ -51,6 +51,8 @@ Respuestas cortas a las preguntas tipo de cada semana. Las secciones de las sema
 
 - La PK `(atencion_id, servicio_id)` impide repetir el mismo servicio dentro de una atención. Si se aplica dos veces, se aumenta `cantidad`.
 
-**¿Por qué la conexión usa `tcps`?**
+**¿Qué puerto y protocolo usa la conexión, y por qué?**
 
-- FreeSQL solo acepta conexiones cifradas con TLS en el puerto 2484. Sin `tcps://` en el DSN, el servidor cierra la conexión (`DPY-4011`).
+- FreeSQL ofrece dos puertos: el 1521 con `tcp` y el 2484, que exige TLS (`tcps`). En la semana 1 probamos el 2484 sin `tcps://` y el servidor cerró la conexión (`DPY-4011`).
+- Usamos el **1521 con `tcp`**, que es el recomendado, porque algunas redes bloquean el 2484 y la conexión termina en timeout (`DPY-6005`).
+- `settings.py` elige el protocolo según el puerto (`tcps` para el 2484, `tcp` para cualquier otro) y `ORACLE_PROTOCOL` en el `.env` permite forzar uno.
