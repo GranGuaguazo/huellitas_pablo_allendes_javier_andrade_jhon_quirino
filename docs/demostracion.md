@@ -38,7 +38,7 @@ Todas las cuentas de prueba usan la contraseña **`ClaveDemo2026!`**.
 
 ### El día anterior, en el computador de la demo
 
-- [ ] `git pull` en `main`, con la rama `semana3-permisos-por-rol` ya fusionada. Comprobar que exista `backEnd/veterinaria/api/permissions.py`.
+- [ ] `git pull` en `main`. Comprobar que exista `backEnd/veterinaria/api/permissions.py`.
 - [ ] Revisar que `backEnd/.env` esté completo y que `python manage.py probar_conexion` diga `Conexión OK`.
 - [ ] Preparar los usuarios. Si `db.sqlite3` está vacío no se puede iniciar sesión.
 
