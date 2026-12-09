@@ -25,7 +25,7 @@ La clínica registra a los dueños, sus mascotas y las atenciones, en las que se
 ### Próximas semanas
 
 **Semana 4 · Revisión del backEnd terminado (Nota 1).**
-- Demostración en vivo según el guion `docs/demostracion.md`.
+- Demostración en vivo del backEnd (puntos 1–10 de la pauta).
 - Permisos por rol en la API (`PermisosPorRol`, 403 al rol sin permiso) con su prueba.
 - Tag `nota1` sobre el commit revisado.
 
@@ -68,7 +68,7 @@ huellitas/
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/                        React + Vite (semana 6)
-├── docs/                            modelo, diccionario, bitácora, reparto, defensa, demostración · Postman (semana 5)
+├── docs/                            modelo, diccionario, bitácora, reparto, defensa · Postman (semana 5)
 └── README.md
 ```
 
