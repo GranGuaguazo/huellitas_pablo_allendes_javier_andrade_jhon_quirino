@@ -68,7 +68,7 @@ huellitas/
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/                        React + Vite (semana 6)
-├── docs/                            modelo, diccionario, bitácora, reparto, defensa · Postman (semana 5)
+├── docs/                            modelo, diccionario, bitácora, reparto, defensa · postman/ (colección del Anexo B)
 └── README.md
 ```
 
@@ -143,6 +143,8 @@ Todas las rutas están bajo `/api/` y, salvo `csrf` y `login`, exigen sesión (4
 Datos inválidos → 400 (con `errores` por campo, por ejemplo `detalles[0].cantidad`), sin sesión → 401, sin permiso → 403, no existe → 404, duplicado, en uso o regla incumplida → 409. Cada excepción de negocio responde según la clase de la que hereda (`NoEncontrado`, `DatoInvalido`, `Duplicado`, `EnUso`, `ReglaIncumplida`, `TransicionInvalida`).
 
 **Paginación.** `?page=2` con `PAGE_SIZE` resultados (10, en `settings.py`); el cliente puede pedir otro tamaño con `?page_size=5` (máximo 100). La respuesta es `{"count", "next", "previous", "results"}`.
+
+**Colección de Postman.** `docs/postman/huellitas.postman_collection.json` (Anexo B). Importarla en Postman (*Import*) y ejecutarla completa con el *Collection Runner*, con el servidor en `localhost:8000`, los datos de ejemplo cargados y los usuarios de `crear_roles` con la contraseña de la variable `clave`. Cada petición trae un test con el código esperado. Cada integrante agrega una carpeta con las peticiones de sus entidades, entre «0 · Sesión» y «9 · Cerrar sesión». Al ejecutarla queda una atención `cancelada` de prueba por cada corrida (una atención cancelada no se puede eliminar).
 
 **Para agregar las vistas de una entidad** (como en `api/views_atenciones.py`):
 1. En `api/serializers_<entidad>.py`, un serializer de entrada y uno de salida (sin `ModelSerializer`) y uno de filtros para el listado.

@@ -1,0 +1,758 @@
+{
+  "info": {
+    "name": "Huellitas · API REST (G02)",
+    "description": "Colección de pruebas del Anexo B.\n\nOrden: 0 · Sesión → carpetas de cada entidad → 9 · Cerrar sesión. Se ejecuta completa con el Collection Runner (servidor en localhost:8000 y datos de ejemplo cargados).\n\nEl script de la colección agrega el header X-CSRFToken a cada petición con el valor guardado en «CSRF: obtener cookie». Las cookies (csrftoken y auth_token) las maneja Postman solo.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// CSRF: Django exige el header X-CSRFToken en POST, PUT, PATCH y DELETE",
+          "const csrf = pm.collectionVariables.get(\"csrftoken\");",
+          "if (csrf) { pm.request.headers.upsert({ key: \"X-CSRFToken\", value: csrf }); }"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "usuario_veterinario",
+      "value": "veterinario1"
+    },
+    {
+      "key": "usuario_recepcion",
+      "value": "recepcion1"
+    },
+    {
+      "key": "clave",
+      "value": "ClaveDemo2026!"
+    },
+    {
+      "key": "csrftoken",
+      "value": ""
+    },
+    {
+      "key": "atencion_id",
+      "value": ""
+    },
+    {
+      "key": "atencion_cancelar_id",
+      "value": ""
+    },
+    {
+      "key": "fecha_prueba",
+      "value": ""
+    },
+    {
+      "key": "fecha_prueba_tarde",
+      "value": ""
+    },
+    {
+      "key": "fecha_prueba_otro_dia",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0 · Sesión (para ejecutar esta carpeta)",
+      "description": "Peticiones mínimas para iniciar sesión. Las de autenticación completas (Anexo B 2, 3 y 17) son de Jhon.",
+      "item": [
+        {
+          "name": "Listar atenciones sin sesión",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/atenciones/",
+            "description": "Anexo B n.º 1. Esperado: 401. "
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CSRF: obtener cookie",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/csrf/",
+            "description": "Esperado: 200. "
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"csrftoken\", pm.cookies.get(\"csrftoken\"));",
+                  "pm.test(\"Guarda csrftoken\", () => pm.expect(pm.collectionVariables.get(\"csrftoken\")).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login veterinario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login/",
+            "description": "Anexo B n.º 2. Esperado: 200 y cookie auth_token. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{usuario_veterinario}}\",\n  \"password\": \"{{clave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Cookie auth_token HttpOnly, sin token en el JSON\", () => {",
+                  "  pm.expect(pm.cookies.has(\"auth_token\")).to.be.true;",
+                  "  pm.expect(pm.response.json()).to.not.have.property(\"token\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Atenciones (Javier)",
+      "description": "Entidad principal con su detalle. Se ejecuta en orden con el Collection Runner, después de la carpeta 0.",
+      "item": [
+        {
+          "name": "Crear atención con 2 líneas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/atenciones/",
+            "description": "Anexo B n.º 11. Esperado: 201 con detalle anidado. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mascota_id\": 2,\n  \"fecha\": \"{{fecha_prueba}}\",\n  \"motivo\": \"Control y vacunas (Postman)\",\n  \"detalles\": [\n    {\n      \"servicio_id\": 1,\n      \"cantidad\": 1\n    },\n    {\n      \"servicio_id\": 2,\n      \"cantidad\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Fecha futura al azar (10:00) para que R1 no choque con ejecuciones anteriores",
+                  "const d = new Date(Date.now() + (60 + Math.floor(Math.random() * 300)) * 864e5);",
+                  "const dia = d.toISOString().slice(0, 10);",
+                  "pm.collectionVariables.set(\"fecha_prueba\", dia + \"T10:00\");",
+                  "pm.collectionVariables.set(\"fecha_prueba_tarde\", dia + \"T17:00\");",
+                  "const otro = new Date(d.getTime() + 864e5).toISOString().slice(0, 10);",
+                  "pm.collectionVariables.set(\"fecha_prueba_otro_dia\", otro + \"T10:00\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "const a = pm.response.json();",
+                  "pm.collectionVariables.set(\"atencion_id\", a.id);",
+                  "pm.test(\"Detalle anidado con nombres y total calculado (R2)\", () => {",
+                  "  pm.expect(a.detalles).to.have.lengthOf(2);",
+                  "  pm.expect(a.mascota_nombre).to.be.a(\"string\");",
+                  "  pm.expect(a.detalles[0].servicio_nombre).to.be.a(\"string\");",
+                  "  pm.expect(a.estado).to.eql(\"agendada\");",
+                  "  pm.expect(a.total).to.eql(a.detalles.reduce((s, d) => s + d.subtotal, 0));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear con motivo vacío",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/atenciones/",
+            "description": "Anexo B n.º 5. Esperado: 400 con el campo. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mascota_id\": 2,\n  \"fecha\": \"{{fecha_prueba_otro_dia}}\",\n  \"motivo\": \"\",\n  \"detalles\": [\n    {\n      \"servicio_id\": 1,\n      \"cantidad\": 1\n    },\n    {\n      \"servicio_id\": 2,\n      \"cantidad\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(\"motivo\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear con cantidad 0",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/atenciones/",
+            "description": "Anexo B n.º 5. Esperado: 400 con el campo. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mascota_id\": 2,\n  \"fecha\": \"{{fecha_prueba_otro_dia}}\",\n  \"motivo\": \"Control\",\n  \"detalles\": [\n    {\n      \"servicio_id\": 1,\n      \"cantidad\": 0\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(\"detalles[0].cantidad\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear sin líneas de detalle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/atenciones/",
+            "description": "Anexo B n.º 5. Esperado: 400 con el campo. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mascota_id\": 2,\n  \"fecha\": \"{{fecha_prueba_otro_dia}}\",\n  \"motivo\": \"Control\",\n  \"detalles\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(\"detalles\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "R1 · Misma mascota, mismo día",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/atenciones/",
+            "description": "Anexo B n.º 12. Esperado: 409 con mensaje. La mascota ya tiene una atención agendada ese día.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mascota_id\": 2,\n  \"fecha\": \"{{fecha_prueba_tarde}}\",\n  \"motivo\": \"Segunda atención del día\",\n  \"detalles\": [\n    {\n      \"servicio_id\": 1,\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(\"fecha\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "R2 · Servicio inactivo (ECO-01)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/atenciones/",
+            "description": "Anexo B n.º 12. Esperado: 409 con mensaje. ECO-01 (id 7) está inactivo en los datos de ejemplo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mascota_id\": 4,\n  \"fecha\": \"{{fecha_prueba}}\",\n  \"motivo\": \"Ecografía\",\n  \"detalles\": [\n    {\n      \"servicio_id\": 7,\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(\"detalles\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener atención creada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/atenciones/{{atencion_id}}/",
+            "description": "Esperado: 200. "
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es la atención creada\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"atencion_id\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener atención inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/atenciones/999999/",
+            "description": "Anexo B n.º 7. Esperado: 404. "
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar con búsqueda, filtro y página 2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/atenciones/?buscar=a&estado=pagada&page=2&page_size=1",
+            "description": "Anexo B n.º 8. Esperado: 200 paginado. Con los datos de ejemplo hay 2 atenciones pagadas cuyo motivo o mascota contiene «a»; con page_size=1, la página 2 trae la segunda."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test(\"Respuesta paginada\", () => {",
+                  "  pm.expect(p).to.have.keys(\"count\", \"next\", \"previous\", \"results\");",
+                  "  pm.expect(p.previous).to.not.be.null;",
+                  "  pm.expect(p.results).to.have.lengthOf(1);",
+                  "  pm.expect(p.results[0].estado).to.eql(\"pagada\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cambio de estado permitido (agendada → cancelada)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/atenciones/{{atencion_cancelar_id}}/",
+            "description": "Anexo B n.º 13. Esperado: 200. El script previo crea una atención nueva y esta petición la cancela.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"cancelada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "  url: pm.variables.replaceIn(\"{{baseUrl}}/atenciones/\"), method: \"POST\",",
+                  "  header: { \"Content-Type\": \"application/json\", \"X-CSRFToken\": pm.collectionVariables.get(\"csrftoken\") },",
+                  "  body: { mode: \"raw\", raw: JSON.stringify({ mascota_id: 3, fecha: pm.collectionVariables.get(\"fecha_prueba\"),",
+                  "    motivo: \"Atención para cancelar (Postman)\", detalles: [{ servicio_id: 1, cantidad: 1 }] }) }",
+                  "}, (err, res) => pm.collectionVariables.set(\"atencion_cancelar_id\", res.json().id));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Queda cancelada\", () => pm.expect(pm.response.json().estado).to.eql(\"cancelada\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cambio de estado no permitido (cancelada → realizada)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/atenciones/{{atencion_cancelar_id}}/",
+            "description": "Anexo B n.º 13. Esperado: 409. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"realizada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(\"estado\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login recepción",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login/",
+            "description": "Anexo B n.º 2. Esperado: 200 y cookie auth_token. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{usuario_recepcion}}\",\n  \"password\": \"{{clave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Cookie auth_token HttpOnly, sin token en el JSON\", () => {",
+                  "  pm.expect(pm.cookies.has(\"auth_token\")).to.be.true;",
+                  "  pm.expect(pm.response.json()).to.not.have.property(\"token\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recepción intenta eliminar una atención",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/atenciones/{{atencion_id}}/",
+            "description": "Anexo B n.º 14. Esperado: 403. Recepción agenda y cobra, pero no elimina atenciones."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login veterinario (de nuevo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login/",
+            "description": "Anexo B n.º 2. Esperado: 200 y cookie auth_token. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{usuario_veterinario}}\",\n  \"password\": \"{{clave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Cookie auth_token HttpOnly, sin token en el JSON\", () => {",
+                  "  pm.expect(pm.cookies.has(\"auth_token\")).to.be.true;",
+                  "  pm.expect(pm.response.json()).to.not.have.property(\"token\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar atención agendada",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/atenciones/{{atencion_id}}/",
+            "description": "Anexo B n.º 15. Esperado: 204. Solo se elimina una atención agendada; su detalle se borra por ON DELETE CASCADE."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reporte (Javier)",
+      "item": [
+        {
+          "name": "Ingresos por servicio (octubre 2026)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reportes/ingresos-por-servicio/?desde=2026-10-01&hasta=2026-10-31",
+            "description": "Anexo B n.º 16. Esperado: 200 con datos. Con los datos de ejemplo: 2 atenciones pagadas y 48000 de ingresos."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Ingresos de las atenciones pagadas, por servicio\", () => {",
+                  "  pm.expect(r).to.include.keys(\"desde\", \"hasta\", \"atenciones_pagadas\", \"total_ingresos\", \"servicios\");",
+                  "  pm.expect(r.servicios).to.be.an(\"array\").that.is.not.empty;",
+                  "  pm.expect(r.total_ingresos).to.eql(r.servicios.reduce((s, x) => s + x.ingresos, 0));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reporte con rango invertido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reportes/ingresos-por-servicio/?desde=2026-10-31&hasta=2026-10-01",
+            "description": "Esperado: 400. "
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(\"hasta\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "9 · Cerrar sesión",
+      "item": [
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/logout/",
+            "description": "Anexo B n.º 17. Esperado: 204. "
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar atenciones tras el logout",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/atenciones/",
+            "description": "Anexo B n.º 17. Esperado: 401. "
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
