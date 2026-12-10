@@ -48,6 +48,10 @@ class AtencionRepoFalso(AtencionRepository):
             res = [a for a in res if a.estado == estado]
         if mascota_id:
             res = [a for a in res if a.mascota_id == mascota_id]
+        if desde:
+            res = [a for a in res if a.fecha.date() >= desde]
+        if hasta:
+            res = [a for a in res if a.fecha.date() <= hasta]
         if texto:
             res = [a for a in res if texto.lower() in a.motivo.lower()]
         return sorted(res, key=lambda a: a.fecha, reverse=True)

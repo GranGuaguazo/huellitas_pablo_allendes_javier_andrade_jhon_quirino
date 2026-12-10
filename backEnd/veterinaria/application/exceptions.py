@@ -5,13 +5,14 @@ Los casos de uso lanzan estas excepciones; NO saben nada de HTTP. Solo los
 adaptadores (api/) las traducen a códigos de estado:
 
     NoEncontrado        -> 404
+    DatoInvalido        -> 400
     Duplicado           -> 409
     EnUso               -> 409
     ReglaIncumplida     -> 409
     TransicionInvalida  -> 409
 
 Cada integrante agrega en su sección las excepciones de su entidad,
-heredando de una de las cinco excepciones base.
+heredando de una de las seis excepciones base.
 """
 
 
@@ -26,6 +27,10 @@ class ErrorNegocio(Exception):
 
 class NoEncontrado(ErrorNegocio):
     """El registro pedido no existe."""
+
+
+class DatoInvalido(ErrorNegocio):
+    """Un dato tiene un formato o un rango inválido (responde 400, no 409)."""
 
 
 class Duplicado(ErrorNegocio):
@@ -103,7 +108,7 @@ class AtencionNoEliminable(ReglaIncumplida):
         )
 
 
-class EstadoAtencionDesconocido(ReglaIncumplida):
+class EstadoAtencionDesconocido(DatoInvalido):
     def __init__(self, estado: str, permitidos: tuple[str, ...]):
         super().__init__(
             f"El estado '{estado}' no existe; use uno de: {', '.join(permitidos)}.",
@@ -111,8 +116,18 @@ class EstadoAtencionDesconocido(ReglaIncumplida):
         )
 
 
-class DatoAtencionInvalido(ReglaIncumplida):
+class DatoAtencionInvalido(DatoInvalido):
     """Motivo vacío o muy largo, cantidad fuera de rango, fecha mal formada..."""
+
+
+class RangoFechasInvalido(DatoInvalido):
+    """Reporte: la fecha inicial es posterior a la final."""
+
+    def __init__(self, desde, hasta):
+        super().__init__(
+            f"La fecha 'desde' ({desde:%d-%m-%Y}) no puede ser posterior a 'hasta' ({hasta:%d-%m-%Y}).",
+            campo="hasta",
+        )
 
 
 # ---------------------------------------------------------------------

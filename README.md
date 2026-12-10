@@ -119,6 +119,38 @@ python manage.py runserver localhost:8000
 **Dos bases de datos.** `default` es SQLite y guarda lo interno de Django (usuarios, grupos, permisos, tokens, admin, sesiones). `negocio` es Oracle y guarda solo las tablas de la clínica. El router `veterinaria_project/db_router.py` envía los modelos de la app `veterinaria` a Oracle y nunca deja que `migrate` toque esas tablas.
 
 
+## API REST
+
+Todas las rutas están bajo `/api/` y, salvo `csrf` y `login`, exigen sesión (401 sin ella).
+
+| Método y ruta | Qué hace | Respuesta |
+|---|---|---|
+| `GET /api/auth/csrf/` · `POST /api/auth/login/` · `GET /api/auth/me/` · `POST /api/auth/logout/` | Sesión con cookie HttpOnly y CSRF | 200 · 200/400 · 200 · 204 |
+| `GET /api/atenciones/?buscar=&estado=&mascota=&desde=&hasta=&page=&page_size=` | Listado paginado | 200 |
+| `POST /api/atenciones/` | Crea la atención con sus líneas: `{"mascota_id", "fecha", "motivo", "detalles": [{"servicio_id", "cantidad"}]}` | 201 con el detalle anidado |
+| `GET /api/atenciones/<id>/` | Una atención con su detalle y los nombres de la mascota y los servicios | 200 / 404 |
+| `PATCH /api/atenciones/<id>/` | Cambia el estado: `{"estado": "realizada"}` | 200 / 409 |
+| `DELETE /api/atenciones/<id>/` | Solo si está `agendada`; recepción no puede (403) | 204 / 409 |
+| `GET /api/reportes/ingresos-por-servicio/?desde=AAAA-MM-DD&hasta=AAAA-MM-DD` | Ingresos de las atenciones **pagadas** del rango, por servicio | 200 |
+| `/api/duenos/`, `/api/mascotas/`, `/api/servicios/` | *(semana 5, pendiente)* | |
+
+**Errores.** Todos responden con el mismo JSON (`api/errores.py`):
+
+```json
+{"mensaje": "La mascota 1 ya tiene una atención agendada el 05-12-2026.", "campo": "fecha", "errores": {}}
+```
+
+Datos inválidos → 400 (con `errores` por campo, por ejemplo `detalles[0].cantidad`), sin sesión → 401, sin permiso → 403, no existe → 404, duplicado, en uso o regla incumplida → 409. Cada excepción de negocio responde según la clase de la que hereda (`NoEncontrado`, `DatoInvalido`, `Duplicado`, `EnUso`, `ReglaIncumplida`, `TransicionInvalida`).
+
+**Paginación.** `?page=2` con `PAGE_SIZE` resultados (10, en `settings.py`); el cliente puede pedir otro tamaño con `?page_size=5` (máximo 100). La respuesta es `{"count", "next", "previous", "results"}`.
+
+**Para agregar las vistas de una entidad** (como en `api/views_atenciones.py`):
+1. En `api/serializers_<entidad>.py`, un serializer de entrada y uno de salida (sin `ModelSerializer`) y uno de filtros para el listado.
+2. En `api/views_<entidad>.py`, vistas `APIView` con `permission_classes = [PermisosPorRol]` y `queryset = <Modelo>.objects.none()`. Las vistas llaman a los casos de uso de `infrastructure/di.py` y no atrapan excepciones: `errores.py` las traduce.
+3. El listado responde con `paginar(request, self, elementos, SalidaSerializer)`.
+4. Las rutas van en `api/urls.py`, en plural y sin verbos.
+
+
 ## Avance semanal
 
 | Semana | Contenido | Estado |

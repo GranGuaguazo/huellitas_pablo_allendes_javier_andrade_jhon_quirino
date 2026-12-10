@@ -26,6 +26,7 @@ from veterinaria.application.use_cases.mascotas import (
     ListarMascotas,
     ObtenerMascota,
 )
+from veterinaria.application.use_cases.reportes import ReporteIngresosPorServicio
 from veterinaria.application.use_cases.servicios import (
     ActualizarServicio,
     CrearServicio,
@@ -57,6 +58,8 @@ obtener_atencion = ObtenerAtencion(atencion_repository)
 crear_atencion = CrearAtencion(atencion_repository, mascota_repository, servicio_repository)
 cambiar_estado_atencion = CambiarEstadoAtencion(atencion_repository)
 eliminar_atencion = EliminarAtencion(atencion_repository)
+# Reporte: ingresos por servicio (atenciones pagadas en un rango de fechas)
+reporte_ingresos_por_servicio = ReporteIngresosPorServicio(atencion_repository)
 
 # --- Casos de uso: dueños y mascotas (Pablo) ------------------------------
 

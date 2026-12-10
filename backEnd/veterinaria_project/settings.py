@@ -135,4 +135,9 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    # Errores en un mismo formato JSON: {"mensaje", "campo", "errores"}
+    "EXCEPTION_HANDLER": "veterinaria.api.errores.manejar_error",
+    # Listados paginados: ?page=2&page_size=5 (máximo 100)
+    "DEFAULT_PAGINATION_CLASS": "veterinaria.api.paginacion.Paginacion",
+    "PAGE_SIZE": 10,
 }
