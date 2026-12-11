@@ -268,7 +268,7 @@ class ServicioEnUso(EnUso):
         )
 
 
-class CodigoServicioInvalido(ReglaIncumplida):
+class CodigoServicioInvalido(DatoInvalido):
     """El código no cumple el formato AAA-00."""
 
     def __init__(self, codigo: str):
@@ -278,7 +278,7 @@ class CodigoServicioInvalido(ReglaIncumplida):
         )
 
 
-class PrecioServicioInvalido(ReglaIncumplida):
+class PrecioServicioInvalido(DatoInvalido):
     """El precio es negativo (ck_servicios_precio)."""
 
     def __init__(self, precio):

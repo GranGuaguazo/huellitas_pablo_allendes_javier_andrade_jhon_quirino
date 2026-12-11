@@ -19,12 +19,23 @@ def enforce_csrf(request):
 
 
 class CookieTokenAuthentication(TokenAuthentication):
-    """El token viaja en una cookie HttpOnly, no en un header Authorization."""
+    """El token se puede presentar de dos formas:
+
+    1. Header ``Authorization: Token <clave>`` (Postman, apps móviles). No exige
+       CSRF: el navegador nunca agrega ese header por su cuenta, así que otro
+       sitio no puede hacer que viaje.
+    2. Cookie HttpOnly ``auth_token`` (el navegador). Como la cookie viaja sola,
+       POST, PUT, PATCH y DELETE exigen además el header X-CSRFToken.
+    """
 
     def authenticate(self, request):
+        con_header = super().authenticate(request)  # None si no hay "Token ..."
+        if con_header is not None:
+            return con_header
+
         key = request.COOKIES.get(settings.AUTH_COOKIE_NAME)
         if not key:
             return None
         usuario, token = self.authenticate_credentials(key)
-        enforce_csrf(request)  # solo bloquea POST/PUT/PATCH/DELETE
+        enforce_csrf(request)
         return (usuario, token)

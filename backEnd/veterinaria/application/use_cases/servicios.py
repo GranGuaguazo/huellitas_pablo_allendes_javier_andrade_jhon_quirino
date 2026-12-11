@@ -13,9 +13,9 @@ from decimal import Decimal, InvalidOperation
 from veterinaria.application.exceptions import (
     CodigoServicioDuplicado,
     CodigoServicioInvalido,
+    DatoInvalido,
     NombreServicioDuplicado,
     PrecioServicioInvalido,
-    ReglaIncumplida,
     ServicioEnUso,
     ServicioNoEncontrado,
 )
@@ -34,7 +34,7 @@ def _validar(codigo, nombre, precio):
 
     nombre = (nombre or "").strip()
     if not nombre:
-        raise ReglaIncumplida("El nombre del servicio es obligatorio.", campo="nombre")
+        raise DatoInvalido("El nombre del servicio es obligatorio.", campo="nombre")
 
     try:
         precio = Decimal(str(precio))

@@ -2,12 +2,14 @@ from django.conf import settings
 from django.contrib.auth import authenticate
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
+from rest_framework import serializers
 from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from veterinaria.api.authentication import enforce_csrf
+from veterinaria.application.exceptions import DatoInvalido
 
 
 def datos_usuario(user):
@@ -35,18 +37,25 @@ class CsrfView(APIView):
         return Response({"detail": "Cookie CSRF establecida."})
 
 
+class LoginSerializer(serializers.Serializer):
+    username = serializers.CharField(max_length=150)
+    password = serializers.CharField(max_length=128, trim_whitespace=False)
+
+
 class LoginView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
     def post(self, request):
         enforce_csrf(request)
+        datos = LoginSerializer(data=request.data)
+        datos.is_valid(raise_exception=True)  # falta un campo -> 400 con el campo
         usuario = authenticate(
-            username=request.data.get("username", ""),
-            password=request.data.get("password", ""),
+            username=datos.validated_data["username"],
+            password=datos.validated_data["password"],
         )
         if usuario is None:
-           return Response({"detail": "Usuario o contraseña incorrectos."}, status=400)
+            raise DatoInvalido("Usuario o contraseña incorrectos.")  # 400, formato común
 
         token, _ = Token.objects.get_or_create(user=usuario)
         respuesta = Response(datos_usuario(usuario))  # el token NO va en el JSON

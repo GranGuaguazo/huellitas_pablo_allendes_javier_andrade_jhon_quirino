@@ -227,3 +227,30 @@ Una entrada por semana y por integrante: qué hizo, en qué archivos, qué probl
 ### Pablo Allendes
 
 ### Jhon Quirino
+
+### Jhon Quirino
+
+- **Qué hizo:** API de servicios, autenticación con header `Token` y carpeta de Postman del Anexo B.
+    - **Servicios:** `GET` y `POST /api/servicios/`, y `GET`, `PUT`, `PATCH` y `DELETE /api/servicios/<id>/`. El listado tiene búsqueda (`buscar`), filtro por `activo` y paginación con `paginar()`. El serializer de entrada revisa el formato antes del caso de uso: código `AAA-00` (se normaliza a mayúsculas), nombre obligatorio de hasta 100 caracteres y precio no negativo con 2 decimales; cualquier error responde 400 con el campo. Código o nombre repetido responde 409, un servicio usado en una atención no se puede eliminar (409) y uno inexistente responde 404. En `PUT` y `PATCH` lo que no llega se conserva, así un `PUT` sin `activo` no reactiva un servicio suspendido. Recepción solo puede ver servicios: crear, cambiar precios o eliminar responde 403 con `PermisosPorRol`. Las vistas solo aceptan JSON (un formulario responde 415).
+    - **Autenticación:** además de la cookie `auth_token`, la API acepta el header `Authorization: Token <token>`, para poder probarla desde Postman. El login con contraseña incorrecta responde 400 con el formato común `{"mensaje", "campo", "errores"}`.
+    - **Postman:** en «0 · Sesión» agregué «Login con contraseña incorrecta» (400) y «Me con header Authorization» (200); el login del veterinario guarda el token en la variable `token_api`. Agregué la carpeta «Servicios (Jhon)» con 11 peticiones del Anexo B: crear 201, código con formato inválido 400, código duplicado 409, inexistente 404, listar con búsqueda y página 2, actualizar con `PUT` 200, eliminar un servicio usado 409, recepción intenta eliminar 403 y eliminar un servicio libre 204.
+- **Archivos:** `veterinaria/api/views_servicios.py`, `api/serializers_servicios.py`, `api/authentication.py`, `api/views_auth.py`, [`api/urls.py`, `application/exceptions.py`, `application/use_cases/servicios.py`: confirmar cuáles modificaste], `tests/test_api_servicios.py`, [archivo de pruebas de autenticación], `docs/postman/huellitas.postman_collection.json`, `docs/capturas/evidencia_postman_runner_jhon.png` y `README.md`.
+- **Problema y solución:**
+    1. Las pruebas de autenticación fallaron con 4 fallas y 1 error porque `authentication.py` y `views_auth.py` no estaban actualizados en disco. Se reescribieron los archivos y las 14 pruebas pasaron.
+    2. Javier indicó que las excepciones de formato como `CodigoServicioInvalido` respondían 409 y el Anexo B pide 400. El serializer rechaza el formato antes de llegar al caso de uso, y si igual llegara una de esas excepciones, responde 400 (lo comprueba `TestCodigosHttpDeLasExcepciones`).
+    3. Al preparar Postman, `crear_roles` falló con `no such table: auth_permission` porque la base `db.sqlite3` no tenía las migraciones aplicadas. Se ejecutó `python manage.py migrate` y después `crear_roles`.
+    4. `crear_roles` crea los usuarios con contraseñas al azar y la colección usa la contraseña de demostración. Se cambió con `python manage.py changepassword` a la de demostración, así no queda ninguna contraseña real en la colección.
+    5. Al correr «0 · Sesión» por segunda vez, «Listar atenciones sin sesión» respondió 200 en vez de 401, porque Postman guardaba la cookie del login anterior. Se corre «9 · Cerrar sesión» antes de ejecutar la colección.
+    6. Para que la colección se pueda correr varias veces, «Crear servicio» genera en cada ejecución un código y un nombre al azar (por ejemplo `ZGD-96`), y la misma carpeta lo elimina al final. «Eliminar un servicio usado» usa el servicio 1, que siempre está usado porque la carpeta de Javier deja una atención cancelada con él.
+- **Prueba (10-12-2026):**
+    - `python manage.py test veterinaria.tests.test_api_servicios -v 2`: `Ran 32 tests`, OK.
+    - Pruebas de autenticación: `Ran 14 tests`, OK.
+    - Batería completa de la API: `Ran 72 tests`, OK. Pruebas unitarias: 74 OK.
+    - [Fallo oculto del paso 2: completar].
+    - Colección completa ejecutada **dentro de Postman** con el Collection Runner, con `runserver` en `localhost:8000`: 35 peticiones y 58 tests, todos pasaron (0 fallidos, 0 errores). Captura en `docs/capturas/evidencia_postman_runner_jhon.png`.
+- **Para mis compañeros:**
+    - Antes de correr la colección: `migrate`, `crear_roles` y cambiar la contraseña de `veterinario1` y `recepcion1` a la de demostración con `changepassword`.
+    - Si la colección se corre por partes, ejecutar primero «9 · Cerrar sesión»; si no, «Listar atenciones sin sesión» responde 200 por la cookie que quedó guardada.
+    - La carpeta «Servicios (Jhon)» depende de que «Atenciones (Javier)» se ejecute antes, porque usa el servicio 1 como servicio en uso.
+- **Próxima semana:** [completar: por ejemplo pantalla de servicios en React y pantalla de login].
+- **Uso de IA:** [completar: herramienta usada en los pasos 1 al 6 y qué generó]. Para la colección de Postman se usó Claude (claude.ai) como guía paso a paso: indicó dónde importar, cómo agregar las peticiones, los tests de cada una y los scripts de la variable `token_api` y del código al azar, a partir del código de `views_servicios.py`, `serializers_servicios.py` y `test_api_servicios.py`. También ayudó a resolver las migraciones faltantes, las contraseñas de demostración y la cookie que quedaba guardada. Las peticiones se crearon a mano en Postman y se comprobaron con el Runner (58/58).
