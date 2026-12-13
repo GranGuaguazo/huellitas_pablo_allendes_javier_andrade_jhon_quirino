@@ -1,0 +1,11 @@
+$kind: http-request
+description: "Anexo B n.º 14. Esperado: 403. Recepción agenda y cobra, pero no elimina atenciones."
+url: "{{baseUrl}}/atenciones/{{atencion_id}}/"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 403", () => pm.response.to.have.status(403));
+      pm.test("Error con formato uniforme", () => { const e = pm.response.json(); pm.expect(e).to.have.keys("mensaje", "campo", "errores"); pm.expect(e.campo).to.eql(null); });
+    language: text/javascript
+order: 13000

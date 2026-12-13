@@ -1,0 +1,49 @@
+$kind: http-request
+description: "Anexo B n.º 11. Esperado: 201 con detalle anidado. "
+url: "{{baseUrl}}/atenciones/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "mascota_id": 2,
+      "fecha": "{{fecha_prueba}}",
+      "motivo": "Control y vacunas (Postman)",
+      "detalles": [
+        {
+          "servicio_id": 1,
+          "cantidad": 1
+        },
+        {
+          "servicio_id": 2,
+          "cantidad": 2
+        }
+      ]
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      // Fecha futura al azar (10:00) para que R1 no choque con ejecuciones anteriores
+      const d = new Date(Date.now() + (60 + Math.floor(Math.random() * 300)) * 864e5);
+      const dia = d.toISOString().slice(0, 10);
+      pm.collectionVariables.set("fecha_prueba", dia + "T10:00");
+      pm.collectionVariables.set("fecha_prueba_tarde", dia + "T17:00");
+      const otro = new Date(d.getTime() + 864e5).toISOString().slice(0, 10);
+      pm.collectionVariables.set("fecha_prueba_otro_dia", otro + "T10:00");
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 201", () => pm.response.to.have.status(201));
+      const a = pm.response.json();
+      pm.collectionVariables.set("atencion_id", a.id);
+      pm.test("Detalle anidado con nombres y total calculado (R2)", () => {
+        pm.expect(a.detalles).to.have.lengthOf(2);
+        pm.expect(a.mascota_nombre).to.be.a("string");
+        pm.expect(a.detalles[0].servicio_nombre).to.be.a("string");
+        pm.expect(a.estado).to.eql("agendada");
+        pm.expect(a.total).to.eql(a.detalles.reduce((s, d) => s + d.subtotal, 0));
+      });
+    language: text/javascript
+order: 1000

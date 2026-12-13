@@ -1,0 +1,30 @@
+$kind: http-request
+description: "Anexo B n.º 4. Esperado: 201. La especie y el sexo se normalizan (conejo, H)."
+url: "{{baseUrl}}/mascotas/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "dueno_id": "{{dueno_id}}",
+      "nombre": "Pelusa Postman",
+      "especie": "CONEJO",
+      "sexo": "h",
+      "raza": "Enano",
+      "fecha_nacimiento": "2023-03-15"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 201", () => pm.response.to.have.status(201));
+      const m = pm.response.json();
+      pm.collectionVariables.set("mascota_id", m.id);
+      pm.test("Datos normalizados y Location", () => {
+        pm.expect(m.especie).to.eql("conejo");
+        pm.expect(m.sexo).to.eql("H");
+        pm.expect(pm.response.headers.get("Location")).to.eql("/api/mascotas/" + m.id + "/");
+      });
+    language: text/javascript
+order: 9000

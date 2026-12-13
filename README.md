@@ -140,8 +140,18 @@ La sesión se reconoce por la cookie HttpOnly `auth_token` o por el header `Auth
 | `PUT /api/servicios/<id>/` | Reemplaza código, nombre y precio; lo que no llega (`descripcion`, `activo`) se conserva | 200 / 400 / 409 |
 | `PATCH /api/servicios/<id>/` | Cambia solo los campos enviados, por ejemplo `{"precio": "13000"}` o `{"activo": false}` | 200 / 400 / 409 |
 | `DELETE /api/servicios/<id>/` | Solo si no se usó en ninguna atención; recepción no puede crear, cambiar ni eliminar servicios (403) | 204 / 409 |
-| `/api/duenos/`, `/api/mascotas/` | *(semana 5, pendiente)* | |
-
+| `GET /api/duenos/?buscar=&comuna=&page=&page_size=` | Listado paginado; `buscar` busca en RUT, nombre y email | 200 |
+| `POST /api/duenos/` | Crea el dueño: `{"rut", "nombre", "telefono", "email", "comuna"}`; el RUT se valida con el módulo 11 y se guarda como `12.345.678-5` | 201 / 400 / 409 |
+| `GET /api/duenos/<id>/` | Un dueño | 200 / 404 |
+| `PUT /api/duenos/<id>/` | Reemplaza los cinco datos del dueño | 200 / 400 / 404 / 409 |
+| `PATCH /api/duenos/<id>/` | Cambia solo los campos enviados, por ejemplo `{"comuna": "Renca"}` | 200 / 400 / 404 / 409 |
+| `DELETE /api/duenos/<id>/` | Solo si no tiene mascotas (R3); recepción ve, agrega y cambia dueños, pero no los elimina (403) | 204 / 409 |
+| `GET /api/mascotas/?buscar=&dueno=&especie=&page=&page_size=` | Listado paginado; `buscar` busca en nombre y raza, `dueno` es el id del dueño y `especie` una de perro, gato, ave, conejo, reptil u otro | 200 / 400 |
+| `POST /api/mascotas/` | Crea la mascota: `{"dueno_id", "nombre", "especie", "sexo", "raza", "fecha_nacimiento"}`; raza y fecha son opcionales, el sexo es `M` o `H` y el nombre no se repite para el mismo dueño | 201 / 400 / 404 / 409 |
+| `GET /api/mascotas/<id>/` | Una mascota | 200 / 404 |
+| `PUT /api/mascotas/<id>/` | Reemplaza nombre, especie, sexo y dueño; lo que no llega (`raza`, `fecha_nacimiento`) se conserva | 200 / 400 / 404 / 409 |
+| `PATCH /api/mascotas/<id>/` | Cambia solo los campos enviados, por ejemplo `{"dueno_id": 2}` para traspasarla | 200 / 400 / 404 / 409 |
+| `DELETE /api/mascotas/<id>/` | Solo si no tiene atenciones (R3); recepción no puede eliminar (403) | 204 / 409 |
 **Errores.** Todos responden con el mismo JSON (`api/errores.py`):
 
 ```json
@@ -152,7 +162,7 @@ Datos inválidos → 400 (con `errores` por campo, por ejemplo `detalles[0].cant
 
 **Paginación.** `?page=2` con `PAGE_SIZE` resultados (10, en `settings.py`); el cliente puede pedir otro tamaño con `?page_size=5` (máximo 100). La respuesta es `{"count", "next", "previous", "results"}`.
 
-**Colección de Postman.** `docs/postman/huellitas.postman_collection.json` (Anexo B). Importarla en Postman (*Import*) y ejecutarla completa con el *Collection Runner*, con el servidor en `localhost:8000`, los datos de ejemplo cargados y los usuarios de `crear_roles` con la contraseña de la variable `clave`. Cada petición trae un test con el código esperado. Cada integrante agrega una carpeta con las peticiones de sus entidades, entre «0 · Sesión» y «9 · Cerrar sesión». Al ejecutarla queda una atención `cancelada` de prueba por cada corrida (una atención cancelada no se puede eliminar). Antes de la primera ejecución: `python manage.py migrate`, `python manage.py crear_roles` y cambiar la contraseña de `veterinario1` y `recepcion1` a la de la variable `clave` con `python manage.py changepassword <usuario>`, porque `crear_roles` las crea al azar. Si se ejecuta solo una carpeta, correr antes «9 · Cerrar sesión»: Postman guarda la cookie del login anterior y «Listar atenciones sin sesión» respondería 200 en vez de 401. La carpeta «Servicios (Jhon)» crea su propio servicio y lo elimina al final, y usa el servicio 1 como servicio en uso, así que debe correr después de «Atenciones (Javier)».
+**Colección de Postman.** `docs/postman/huellitas.postman_collection.json` (Anexo B). Importarla en Postman (*Import*) y ejecutarla completa con el *Collection Runner*, con el servidor en `localhost:8000`, los datos de ejemplo cargados y los usuarios de `crear_roles` con la contraseña de la variable `clave`. Cada petición trae un test con el código esperado. Cada integrante agrega una carpeta con las peticiones de sus entidades, entre «0 · Sesión» y «9 · Cerrar sesión». Al ejecutarla queda una atención `cancelada` de prueba por cada corrida (una atención cancelada no se puede eliminar). Antes de la primera ejecución: `python manage.py migrate`, `python manage.py crear_roles` y cambiar la contraseña de `veterinario1` y `recepcion1` a la de la variable `clave` con `python manage.py changepassword <usuario>`, porque `crear_roles` las crea al azar. Si se ejecuta solo una carpeta, correr antes «9 · Cerrar sesión»: Postman guarda la cookie del login anterior y «Listar atenciones sin sesión» respondería 200 en vez de 401. La carpeta «Servicios (Jhon)» crea su propio servicio y lo elimina al final, y usa el servicio 1 como servicio en uso, así que debe correr después de «Atenciones (Javier)». La carpeta «Dueños y mascotas (Pablo)» crea su propio dueño y su propia mascota y los elimina al final; usa a Rocky, de los datos de ejemplo, para probar el borrado protegido.
 
 **Para agregar las vistas de una entidad** (como en `api/views_atenciones.py`):
 1. En `api/serializers_<entidad>.py`, un serializer de entrada y uno de salida (sin `ModelSerializer`) y uno de filtros para el listado.

@@ -154,7 +154,7 @@ class EmailDuplicado(Duplicado):
         super().__init__(f"Ya existe un dueño con el email '{email}'.", campo="email")
 
 
-class RutInvalido(ReglaIncumplida):
+class RutInvalido(DatoInvalido):
     """El RUT no tiene formato válido o su dígito verificador no cuadra."""
 
     def __init__(self, rut: str):
@@ -163,11 +163,15 @@ class RutInvalido(ReglaIncumplida):
         )
 
 
-class EmailInvalido(ReglaIncumplida):
+class EmailInvalido(DatoInvalido):
     """El email no tiene formato válido (ck_duenos_email exige una @)."""
 
     def __init__(self, email: str):
         super().__init__(f"El email '{email}' no es válido.", campo="email")
+
+
+class DatoDuenoInvalido(DatoInvalido):
+    """Nombre, teléfono o comuna vacíos o demasiado largos (responde 400)."""
 
 
 class DuenoEnUso(EnUso):
@@ -178,6 +182,10 @@ class DuenoEnUso(EnUso):
             f"No se puede eliminar el dueño {dueno_id}: tiene mascotas registradas. "
             "Elimine o traspase sus mascotas primero."
         )
+
+
+class DatoMascotaInvalido(DatoInvalido):
+    """Nombre o raza vacíos o demasiado largos (responde 400)."""
 
 
 class MascotaNoEncontrada(NoEncontrado):
@@ -203,7 +211,7 @@ class MascotaEnUso(EnUso):
         )
 
 
-class EspecieInvalida(ReglaIncumplida):
+class EspecieInvalida(DatoInvalido):
     """La especie no está en la lista (ck_mascotas_especie)."""
 
     def __init__(self, especie: str, permitidas: tuple[str, ...]):
@@ -213,14 +221,14 @@ class EspecieInvalida(ReglaIncumplida):
         )
 
 
-class SexoInvalido(ReglaIncumplida):
+class SexoInvalido(DatoInvalido):
     """El sexo debe ser M o H (ck_mascotas_sexo)."""
 
     def __init__(self, sexo: str):
         super().__init__(f"El sexo '{sexo}' no es válido; use M o H.", campo="sexo")
 
 
-class FechaNacimientoFutura(ReglaIncumplida):
+class FechaNacimientoFutura(DatoInvalido):
     """La fecha de nacimiento no puede ser posterior a hoy."""
 
     def __init__(self, fecha):

@@ -1,0 +1,9 @@
+$kind: http-request
+description: "Anexo B n.º 15. Esperado: 204 sin cuerpo (la mascota no tiene atenciones)."
+url: "{{baseUrl}}/mascotas/{{mascota_id}}/"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: pm.test("Responde 204", () => pm.response.to.have.status(204));
+    language: text/javascript
+order: 19000

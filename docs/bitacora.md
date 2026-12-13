@@ -226,7 +226,21 @@ Una entrada por semana y por integrante: qué hizo, en qué archivos, qué probl
 
 ### Pablo Allendes
 
-### Jhon Quirino
+- **Qué hizo:** API de dueños y mascotas sobre los casos de uso, con serializers, vistas, rutas, pruebas y carpeta de Postman.
+    - **Dueños:** `GET` y `POST /api/duenos/`, y `GET`, `PUT`, `PATCH` y `DELETE /api/duenos/<id>/`. El listado tiene búsqueda (`buscar`, por RUT, nombre o email), filtro por `comuna` y paginación con `paginar()`. El RUT se valida con el módulo 11 y se guarda como `12.345.678-5`. RUT o email repetido responde 409, un formato inválido responde 400 con el campo, y un dueño con mascotas no se puede eliminar (R3, 409).
+    - **Mascotas:** `GET` y `POST /api/mascotas/`, y `GET`, `PUT`, `PATCH` y `DELETE /api/mascotas/<id>/`. El listado tiene búsqueda (`buscar`, por nombre o raza), filtros por `dueno` y `especie`, y paginación. Dueño inexistente responde 404, nombre repetido para el mismo dueño 409, especie, sexo o fecha de nacimiento futura 400, y una mascota con atenciones no se puede eliminar (R3, 409).
+    - **Permisos:** recepción ve, agrega y cambia dueños y mascotas, pero no elimina (403), gracias a `PermisosPorRol`. Las vistas solo aceptan JSON (un formulario responde 415). En `PUT` y `PATCH` lo que no llega se conserva.
+    - **Excepciones de formato:** `RutInvalido`, `EmailInvalido`, `EspecieInvalida`, `SexoInvalido` y `FechaNacimientoFutura` pasaron de `ReglaIncumplida` a `DatoInvalido`, y se crearon `DatoDuenoInvalido` y `DatoMascotaInvalido` para los campos vacíos o demasiado largos. Ahora responden 400 y no 409.
+    - **Postman:** carpeta «Dueños y mascotas (Pablo)» con 20 peticiones del Anexo B: crear 201, RUT con dígito inválido 400, RUT repetido 409, inexistente 404, listar con filtros y página, actualizar con `PUT` 200, borrar dueño con mascotas 409, borrar mascota con atenciones 409, recepción intenta eliminar 403 y borrar un dueño y una mascota libres 204.
+- **Archivos:** `veterinaria/api/serializers_duenos.py`, `api/serializers_mascotas.py`, `api/views_duenos.py`, `api/views_mascotas.py`, `api/urls.py`, `application/exceptions.py`, `application/use_cases/duenos.py`, `application/use_cases/mascotas.py`, `tests/test_duenos_mascotas.py`, `tests/test_api_duenos_mascotas.py`, `docs/postman/huellitas.postman_collection.json` y `README.md`.
+- **Problema y solución:**
+    1. `RutInvalido`, `EmailInvalido`, `EspecieInvalida`, `SexoInvalido` y `FechaNacimientoFutura` heredaban de `ReglaIncumplida`, así que un RUT mal escrito habría respondido 409 y no 400. Se movieron a `DatoInvalido` y se actualizaron las pruebas de `test_duenos_mascotas.py` que esperaban `ReglaIncumplida` (campos obligatorios de dueños y nombre vacío de mascotas), que ahora esperan `DatoDuenoInvalido` y `DatoMascotaInvalido`.
+    2. El serializer no puede revisar el dígito verificador del RUT sin repetir el algoritmo del caso de uso. Se dejó una sola fuente de verdad: el serializer revisa que los campos lleguen con el tipo y el largo correctos, y el caso de uso revisa el formato del RUT, el email, la especie, el sexo y la fecha. Un `RutInvalido` igual responde 400 con el campo `rut`.
+    3. Para repetir la colección de Postman sin chocar con el RUT y el email únicos, la petición «Crear dueño» genera en cada ejecución un RUT válido (módulo 11) y un email nuevo con un script previo. Se comprobó el generador con 2000 RUT, todos válidos. Cada ejecución elimina al final el dueño y la mascota que creó.
+    4. Para probar el borrado protegido de mascotas, la colección busca a Rocky (que tiene atenciones en los datos de ejemplo) y guarda su id en una variable, en vez de suponer que su id es 1.
+- **Prueba:** `python manage.py test veterinaria.tests.test_api_duenos_mascotas` (56 pruebas con repositorios falsos, sin Oracle: crear 201, formato inválido 400, RUT y email repetidos 409, inexistente 404, borrado protegido 409, borrar libre 204, recepción 403 y paginación).
+- **Próxima semana:** estructura del frontend React + Vite (login, layout, rutas protegidas y `api.js`) y la pantalla de dueños y mascotas.
+- **Uso de IA:** se usó Claude (chat) para generar los serializers, las vistas, las pruebas y la carpeta de Postman siguiendo el patrón de la API de servicios y de atenciones. Se comprobó con las pruebas de la API y recorriendo las 20 peticiones de Postman contra la API con repositorios falsos.
 
 ### Jhon Quirino
 

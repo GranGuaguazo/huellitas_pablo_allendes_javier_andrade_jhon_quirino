@@ -1,0 +1,27 @@
+$kind: http-request
+description: "Anexo B n.º 12. Esperado: 409 con mensaje. La mascota ya tiene una atención agendada ese día."
+url: "{{baseUrl}}/atenciones/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "mascota_id": 2,
+      "fecha": "{{fecha_prueba_tarde}}",
+      "motivo": "Segunda atención del día",
+      "detalles": [
+        {
+          "servicio_id": 1,
+          "cantidad": 1
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 409", () => pm.response.to.have.status(409));
+      pm.test("Error con formato uniforme", () => { const e = pm.response.json(); pm.expect(e).to.have.keys("mensaje", "campo", "errores"); pm.expect(e.campo).to.eql("fecha"); });
+    language: text/javascript
+order: 5000

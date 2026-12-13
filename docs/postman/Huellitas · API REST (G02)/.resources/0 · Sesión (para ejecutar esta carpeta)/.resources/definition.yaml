@@ -1,0 +1,3 @@
+$kind: collection
+description: Peticiones mínimas para iniciar sesión. Las de autenticación completas (Anexo B 2, 3 y 17) son de Jhon.
+order: 1000

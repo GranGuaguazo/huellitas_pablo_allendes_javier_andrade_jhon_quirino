@@ -1,0 +1,41 @@
+$kind: http-request
+description: "Anexo B n.º 4. Esperado: 201 con cabecera Location. El RUT y el email se generan en cada ejecución."
+url: "{{baseUrl}}/duenos/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "rut": "{{dueno_rut}}",
+      "nombre": "Dueño de Postman",
+      "telefono": "+56 9 1111 2222",
+      "email": "{{dueno_email}}",
+      "comuna": "Renca"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      // RUT válido (módulo 11) y email únicos en cada ejecución
+      const cuerpo = String(10000000 + Math.floor(Math.random() * 14000000));
+      let suma = 0, mult = 2;
+      for (let i = cuerpo.length - 1; i >= 0; i--) { suma += Number(cuerpo[i]) * mult; mult = mult === 7 ? 2 : mult + 1; }
+      const r = 11 - (suma % 11);
+      const dv = r === 11 ? "0" : r === 10 ? "K" : String(r);
+      const rut = cuerpo.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "-" + dv;
+      pm.collectionVariables.set("dueno_rut", rut);
+      pm.collectionVariables.set("dueno_email", "postman" + Date.now() + "@huellitas.cl");
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 201", () => pm.response.to.have.status(201));
+      const d = pm.response.json();
+      pm.collectionVariables.set("dueno_id", d.id);
+      pm.test("Devuelve el dueño con el RUT normalizado y Location", () => {
+        pm.expect(d.rut).to.eql(pm.collectionVariables.get("dueno_rut"));
+        pm.expect(d.comuna).to.eql("Renca");
+        pm.expect(pm.response.headers.get("Location")).to.eql("/api/duenos/" + d.id + "/");
+      });
+    language: text/javascript
+order: 2000

@@ -1,0 +1,23 @@
+$kind: http-request
+description: "Anexo B n.º 9. Esperado: 200. Se puede guardar con su propio RUT y email (no es duplicado)."
+url: "{{baseUrl}}/duenos/{{dueno_id}}/"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "rut": "{{dueno_rut}}",
+      "nombre": "Dueño de Postman Actualizado",
+      "telefono": "+56 9 5555 6666",
+      "email": "{{dueno_email}}",
+      "comuna": "Independencia"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 200", () => pm.response.to.have.status(200));
+      pm.test("Cambió la comuna", () => pm.expect(pm.response.json().comuna).to.eql("Independencia"));
+    language: text/javascript
+order: 8000

@@ -1,0 +1,23 @@
+$kind: http-request
+description: "Anexo B n.º 2. Esperado: 200 y cookie auth_token. "
+url: "{{baseUrl}}/auth/login/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "{{usuario_veterinario}}",
+      "password": "{{clave}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 200", () => pm.response.to.have.status(200));
+      pm.test("Cookie auth_token HttpOnly, sin token en el JSON", () => {
+        pm.expect(pm.cookies.has("auth_token")).to.be.true;
+        pm.expect(pm.response.json()).to.not.have.property("token");
+      });
+    language: text/javascript
+order: 3000

@@ -1,0 +1,22 @@
+$kind: http-request
+description: "Esperado: 404 (el dueño no existe)."
+url: "{{baseUrl}}/mascotas/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "dueno_id": 999999,
+      "nombre": "Fantasma",
+      "especie": "perro",
+      "sexo": "M"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 404", () => pm.response.to.have.status(404));
+      pm.test("Error con formato uniforme", () => { const e = pm.response.json(); pm.expect(e).to.have.keys("mensaje", "campo", "errores"); pm.expect(e.campo).to.eql(null); });
+    language: text/javascript
+order: 11000

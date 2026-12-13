@@ -1,0 +1,11 @@
+$kind: http-request
+description: Guarda el id de Rocky, de los datos de ejemplo, que tiene atenciones.
+url: "{{baseUrl}}/mascotas/?buscar=Rocky"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 200", () => pm.response.to.have.status(200));
+      pm.test("Encontró a Rocky", () => { const p = pm.response.json(); pm.expect(p.count).to.be.above(0); pm.collectionVariables.set("mascota_con_atenciones_id", p.results[0].id); });
+    language: text/javascript
+order: 14000

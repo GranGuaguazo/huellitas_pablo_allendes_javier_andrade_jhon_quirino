@@ -1,0 +1,13 @@
+$kind: http-request
+description: "Anexo B n.º 8. Esperado: 200 paginado ({count, next, previous, results}), solo de la comuna Renca."
+url: "{{baseUrl}}/duenos/?buscar=a&comuna=Renca&page=1&page_size=5"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 200", () => pm.response.to.have.status(200));
+      const p = pm.response.json();
+      pm.test("Respuesta paginada", () => pm.expect(p).to.have.keys("count", "next", "previous", "results"));
+      pm.test("Todos son de Renca", () => p.results.forEach(d => pm.expect(d.comuna.toLowerCase()).to.eql("renca")));
+    language: text/javascript
+order: 7000

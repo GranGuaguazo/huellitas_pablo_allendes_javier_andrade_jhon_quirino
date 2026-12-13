@@ -1,0 +1,27 @@
+$kind: http-request
+description: "Anexo B n.º 12. Esperado: 409 con mensaje. ECO-01 (id 7) está inactivo en los datos de ejemplo."
+url: "{{baseUrl}}/atenciones/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "mascota_id": 4,
+      "fecha": "{{fecha_prueba}}",
+      "motivo": "Ecografía",
+      "detalles": [
+        {
+          "servicio_id": 7,
+          "cantidad": 1
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 409", () => pm.response.to.have.status(409));
+      pm.test("Error con formato uniforme", () => { const e = pm.response.json(); pm.expect(e).to.have.keys("mensaje", "campo", "errores"); pm.expect(e.campo).to.eql("detalles"); });
+    language: text/javascript
+order: 6000

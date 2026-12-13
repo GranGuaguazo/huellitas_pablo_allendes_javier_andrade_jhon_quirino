@@ -1,0 +1,13 @@
+$kind: http-request
+name: "CSRF: obtener cookie"
+description: "Esperado: 200. "
+url: "{{baseUrl}}/auth/csrf/"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 200", () => pm.response.to.have.status(200));
+      pm.collectionVariables.set("csrftoken", pm.cookies.get("csrftoken"));
+      pm.test("Guarda csrftoken", () => pm.expect(pm.collectionVariables.get("csrftoken")).to.be.a("string").and.not.empty);
+    language: text/javascript
+order: 2000

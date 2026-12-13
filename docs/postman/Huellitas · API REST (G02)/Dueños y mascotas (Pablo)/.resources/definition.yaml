@@ -1,0 +1,3 @@
+$kind: collection
+description: Dueños y mascotas. Se ejecuta en orden con el Collection Runner, después de la carpeta 0. Crea su propio dueño y su propia mascota y los elimina al final; usa a Rocky (con atenciones) para probar el borrado protegido.
+order: 4000

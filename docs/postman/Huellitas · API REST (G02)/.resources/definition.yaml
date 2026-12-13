@@ -1,0 +1,30 @@
+$kind: collection
+description: |-
+  Colección de pruebas del Anexo B.
+
+  Orden: 0 · Sesión → carpetas de cada entidad → 9 · Cerrar sesión. Se ejecuta completa con el Collection Runner (servidor en localhost:8000 y datos de ejemplo cargados).
+
+  El script de la colección agrega el header X-CSRFToken a cada petición con el valor guardado en «CSRF: obtener cookie». Las cookies (csrftoken y auth_token) las maneja Postman solo.
+variables:
+  baseUrl: http://localhost:8000/api
+  usuario_veterinario: veterinario1
+  usuario_recepcion: recepcion1
+  clave: ClaveDemo2026!
+  csrftoken: ""
+  atencion_id: ""
+  atencion_cancelar_id: ""
+  fecha_prueba: ""
+  fecha_prueba_tarde: ""
+  fecha_prueba_otro_dia: ""
+  dueno_id: ""
+  dueno_rut: ""
+  dueno_email: ""
+  mascota_id: ""
+  mascota_con_atenciones_id: ""
+scripts:
+  - type: http:beforeRequest
+    code: |-
+      // CSRF: Django exige el header X-CSRFToken en POST, PUT, PATCH y DELETE
+      const csrf = pm.collectionVariables.get("csrftoken");
+      if (csrf) { pm.request.headers.upsert({ key: "X-CSRFToken", value: csrf }); }
+    language: text/javascript

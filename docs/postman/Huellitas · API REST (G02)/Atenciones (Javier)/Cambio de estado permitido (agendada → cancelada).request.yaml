@@ -1,0 +1,28 @@
+$kind: http-request
+description: "Anexo B n.º 13. Esperado: 200. El script previo crea una atención nueva y esta petición la cancela."
+url: "{{baseUrl}}/atenciones/{{atencion_cancelar_id}}/"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "estado": "cancelada"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      pm.sendRequest({
+        url: pm.variables.replaceIn("{{baseUrl}}/atenciones/"), method: "POST",
+        header: { "Content-Type": "application/json", "X-CSRFToken": pm.collectionVariables.get("csrftoken") },
+        body: { mode: "raw", raw: JSON.stringify({ mascota_id: 3, fecha: pm.collectionVariables.get("fecha_prueba"),
+          motivo: "Atención para cancelar (Postman)", detalles: [{ servicio_id: 1, cantidad: 1 }] }) }
+      }, (err, res) => pm.collectionVariables.set("atencion_cancelar_id", res.json().id));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 200", () => pm.response.to.have.status(200));
+      pm.test("Queda cancelada", () => pm.expect(pm.response.json().estado).to.eql("cancelada"));
+    language: text/javascript
+order: 10000

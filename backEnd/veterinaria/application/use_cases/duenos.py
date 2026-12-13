@@ -10,11 +10,11 @@ Solo dependen de los puertos (domain/ports), nunca del ORM ni de Oracle.
 import re
 
 from veterinaria.application.exceptions import (
+    DatoDuenoInvalido,
     DuenoEnUso,
     DuenoNoEncontrado,
     EmailDuplicado,
     EmailInvalido,
-    ReglaIncumplida,
     RutDuplicado,
     RutInvalido,
 )
@@ -47,9 +47,9 @@ def normalizar_rut(rut) -> str:
 def _texto_obligatorio(valor, campo: str, etiqueta: str, maximo: int) -> str:
     valor = (valor or "").strip()
     if not valor:
-        raise ReglaIncumplida(f"{etiqueta} es obligatorio.", campo=campo)
+        raise DatoDuenoInvalido(f"{etiqueta} es obligatorio.", campo=campo)
     if len(valor) > maximo:
-        raise ReglaIncumplida(
+        raise DatoDuenoInvalido(
             f"{etiqueta} no puede superar {maximo} caracteres.", campo=campo
         )
     return valor

@@ -1,0 +1,3 @@
+$kind: collection
+description: Entidad principal con su detalle. Se ejecuta en orden con el Collection Runner, después de la carpeta 0.
+order: 2000

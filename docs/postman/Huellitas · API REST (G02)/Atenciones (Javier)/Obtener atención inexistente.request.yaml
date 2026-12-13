@@ -1,0 +1,11 @@
+$kind: http-request
+description: "Anexo B n.º 7. Esperado: 404. "
+url: "{{baseUrl}}/atenciones/999999/"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 404", () => pm.response.to.have.status(404));
+      pm.test("Error con formato uniforme", () => { const e = pm.response.json(); pm.expect(e).to.have.keys("mensaje", "campo", "errores"); pm.expect(e.campo).to.eql(null); });
+    language: text/javascript
+order: 8000

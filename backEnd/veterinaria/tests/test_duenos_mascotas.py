@@ -13,12 +13,13 @@ from veterinaria.application.exceptions import (
     DuenoNoEncontrado,
     EmailDuplicado,
     EmailInvalido,
+    DatoDuenoInvalido,
+    DatoMascotaInvalido,
     EspecieInvalida,
     FechaNacimientoFutura,
     MascotaEnUso,
     MascotaNoEncontrada,
     MascotaNombreDuplicado,
-    ReglaIncumplida,
     RutDuplicado,
     RutInvalido,
     SexoInvalido,
@@ -202,11 +203,11 @@ class TestDuenos(unittest.TestCase):
                 self.crear.ejecutar("15.678.234-3", "X", "+56 9 1", malo, "Renca")
 
     def test_campos_obligatorios(self):
-        with self.assertRaises(ReglaIncumplida):
+        with self.assertRaises(DatoDuenoInvalido):
             self.crear.ejecutar("15.678.234-3", "  ", "+56 9 1", "x@gmail.com", "Renca")
-        with self.assertRaises(ReglaIncumplida):
+        with self.assertRaises(DatoDuenoInvalido):
             self.crear.ejecutar("15.678.234-3", "X", "", "x@gmail.com", "Renca")
-        with self.assertRaises(ReglaIncumplida):
+        with self.assertRaises(DatoDuenoInvalido):
             self.crear.ejecutar("15.678.234-3", "X", "+56 9 1", "x@gmail.com", "")
 
     def test_obtener_y_no_encontrado(self):
@@ -305,7 +306,7 @@ class TestMascotas(unittest.TestCase):
             self.crear.ejecutar(self.dueno.id, "Nemo", "pez", "M")
         with self.assertRaises(SexoInvalido):
             self.crear.ejecutar(self.dueno.id, "Nemo", "perro", "X")
-        with self.assertRaises(ReglaIncumplida):
+        with self.assertRaises(DatoMascotaInvalido):
             self.crear.ejecutar(self.dueno.id, "   ", "perro", "M")
 
     def test_fecha_nacimiento_futura(self):

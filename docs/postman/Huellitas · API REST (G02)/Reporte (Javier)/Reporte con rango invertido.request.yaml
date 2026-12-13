@@ -1,0 +1,11 @@
+$kind: http-request
+description: "Esperado: 400. "
+url: "{{baseUrl}}/reportes/ingresos-por-servicio/?desde=2026-10-31&hasta=2026-10-01"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 400", () => pm.response.to.have.status(400));
+      pm.test("Error con formato uniforme", () => { const e = pm.response.json(); pm.expect(e).to.have.keys("mensaje", "campo", "errores"); pm.expect(e.campo).to.eql("hasta"); });
+    language: text/javascript
+order: 2000

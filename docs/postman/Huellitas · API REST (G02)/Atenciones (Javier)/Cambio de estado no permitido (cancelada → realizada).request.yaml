@@ -1,0 +1,19 @@
+$kind: http-request
+description: "Anexo B n.º 13. Esperado: 409. "
+url: "{{baseUrl}}/atenciones/{{atencion_cancelar_id}}/"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "estado": "realizada"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 409", () => pm.response.to.have.status(409));
+      pm.test("Error con formato uniforme", () => { const e = pm.response.json(); pm.expect(e).to.have.keys("mensaje", "campo", "errores"); pm.expect(e.campo).to.eql("estado"); });
+    language: text/javascript
+order: 11000

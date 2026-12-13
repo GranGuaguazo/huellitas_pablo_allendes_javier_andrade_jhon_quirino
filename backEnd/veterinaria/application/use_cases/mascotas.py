@@ -11,13 +11,13 @@ Solo dependen de los puertos (domain/ports), nunca del ORM ni de Oracle.
 from datetime import date
 
 from veterinaria.application.exceptions import (
+    DatoMascotaInvalido,
     DuenoNoEncontrado,
     EspecieInvalida,
     FechaNacimientoFutura,
     MascotaEnUso,
     MascotaNoEncontrada,
     MascotaNombreDuplicado,
-    ReglaIncumplida,
     SexoInvalido,
 )
 from veterinaria.domain.entities.mascota import ESPECIES, SEXOS, Mascota
@@ -30,9 +30,9 @@ def _validar(nombre, especie, sexo, raza, fecha_nacimiento):
     """Valida y normaliza los datos de una mascota."""
     nombre = (nombre or "").strip()
     if not nombre:
-        raise ReglaIncumplida("El nombre de la mascota es obligatorio.", campo="nombre")
+        raise DatoMascotaInvalido("El nombre de la mascota es obligatorio.", campo="nombre")
     if len(nombre) > 60:
-        raise ReglaIncumplida(
+        raise DatoMascotaInvalido(
             "El nombre no puede superar 60 caracteres.", campo="nombre"
         )
 
@@ -46,7 +46,7 @@ def _validar(nombre, especie, sexo, raza, fecha_nacimiento):
 
     raza = (raza or "").strip() or None
     if raza is not None and len(raza) > 60:
-        raise ReglaIncumplida("La raza no puede superar 60 caracteres.", campo="raza")
+        raise DatoMascotaInvalido("La raza no puede superar 60 caracteres.", campo="raza")
 
     if fecha_nacimiento is not None and fecha_nacimiento > date.today():
         raise FechaNacimientoFutura(fecha_nacimiento)
