@@ -67,7 +67,7 @@ huellitas/
 │   │   └── tests/                   pruebas unitarias y de permisos
 │   ├── requirements.txt
 │   └── .env.example
-├── frontend/                        React + Vite (semana 6)
+├── frontend/                        React + Vite: login, sesión y pantallas (ver frontend/README.md)
 ├── docs/                            modelo, diccionario, bitácora, reparto, defensa · postman/ (colección del Anexo B)
 └── README.md
 ```
@@ -179,8 +179,8 @@ Datos inválidos → 400 (con `errores` por campo, por ejemplo `detalles[0].cant
 | 2 | Capas hexagonales de las entidades maestras | ✅ Listo |
 | 3 | Entidad principal, reglas R1–R3, admin, roles y autenticación | ✅ Listo |
 | 4 | Revisión del backEnd terminado (Nota 1) · tag `nota1` | En curso |
-| 5 | API RESTful completa, reporte y Postman | Pendiente |
-| 6 | Frontend React + Vite | Pendiente |
+| 5 | API RESTful completa, reporte y Postman | En curso |
+| 6 | Frontend React + Vite | En curso |
 | 7 | Demostración final y defensa (Nota 2) · tag `nota2` | Pendiente |
 
 
