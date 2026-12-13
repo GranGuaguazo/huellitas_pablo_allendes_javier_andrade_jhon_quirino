@@ -268,3 +268,33 @@ Una entrada por semana y por integrante: qué hizo, en qué archivos, qué probl
     - La carpeta «Servicios (Jhon)» depende de que «Atenciones (Javier)» se ejecute antes, porque usa el servicio 1 como servicio en uso.
 - **Próxima semana:** [completar: por ejemplo pantalla de servicios en React y pantalla de login].
 - **Uso de IA:** [completar: herramienta usada en los pasos 1 al 6 y qué generó]. Para la colección de Postman se usó Claude (claude.ai) como guía paso a paso: indicó dónde importar, cómo agregar las peticiones, los tests de cada una y los scripts de la variable `token_api` y del código al azar, a partir del código de `views_servicios.py`, `serializers_servicios.py` y `test_api_servicios.py`. También ayudó a resolver las migraciones faltantes, las contraseñas de demostración y la cookie que quedaba guardada. Las peticiones se crearon a mano en Postman y se comprobaron con el Runner (58/58).
+
+## Semana 6 · Frontend React + Vite
+
+### Javier Andrade
+
+- **Qué hizo:** el frontend en `frontend/`, con la base de la aplicación y mis pantallas.
+    - **Base** (según el reparto era de Pablo; se acordó que la hiciera yo para no frenar las pantallas): proyecto con Vite 8, React 19 y React Router 7, con la URL de la API en `VITE_API_URL`. `src/api.js` hace cada petición con `credentials: "include"`, así el navegador envía la cookie HttpOnly `auth_token` y el token nunca pasa por JavaScript ni por `localStorage`; en POST, PUT, PATCH y DELETE agrega el header `X-CSRFToken` con el valor de la cookie `csrftoken`. Los errores del backEnd llegan como un `ApiError` con `message`, `campo` y `errores`. Login con los errores del backEnd, rutas protegidas que redirigen al login y vuelven a la página pedida, nombre y rol siempre visibles, cierre de sesión y recuperación de la sesión con `/api/auth/me/` al recargar. `permisos.js` replica los permisos de `crear_roles` para ocultar los botones que el rol no puede usar (la seguridad la sigue haciendo el backEnd con 403).
+    - **Atenciones:** listado con búsqueda, filtros por estado y fechas y paginación con tamaño de página; nueva atención con líneas de detalle (agregar y quitar líneas, precio y subtotal por línea, total antes de guardar, solo servicios activos y sin repetir un servicio); detalle con los servicios anidados y botones solo para las transiciones permitidas («Marcar como realizada», «Registrar pago», «Cancelar atención»), y eliminación con confirmación solo si está `agendada` y el rol lo permite.
+    - **Reporte:** ingresos por servicio en un rango de fechas (por defecto el mes actual), con totales y una barra de participación por servicio.
+    - Mensajes de error junto al campo o la línea que falló, indicador de carga y mensajes de éxito.
+- **Archivos:** `frontend/package.json`, `vite.config.js`, `index.html`, `.env.example`, `README.md`, `src/main.jsx`, `src/App.jsx`, `src/api.js`, `src/formato.js`, `src/estilos.css`, `src/sesion/SesionContext.jsx`, `src/sesion/permisos.js`, `src/componentes/` (`Layout`, `RutaProtegida`, `Mensaje`, `ErrorCampo`, `Paginacion`, `Cargando`, `EstadoAtencion`), `src/paginas/Login.jsx`, `src/paginas/Inicio.jsx`, `src/paginas/atenciones/` (`AtencionesLista`, `AtencionNueva`, `AtencionDetalle`), `src/paginas/reportes/ReporteIngresos.jsx` y `README.md`.
+- **Problema y solución:**
+    1. El frontend corre en `localhost:5173` y la API en `localhost:8000`, así que todas las peticiones son de otro origen. Se usa siempre `localhost` (no `127.0.0.1`): las cookies no distinguen puertos, así que la página puede leer `csrftoken` y las dos cookies son del mismo sitio (`SameSite=Lax`). El puerto de Vite quedó fijo en 5173 (`strictPort`) porque el backEnd solo acepta ese origen en CORS y CSRF.
+    2. Cuando empecé, la API de mascotas de Pablo aún no existía y el formulario necesitaba elegir la mascota. El formulario pide `/api/mascotas/` y, si responde 404, pide el número de la mascota. Cuando Pablo subió su API, el formulario pasó a mostrar la lista sin cambios.
+    3. La API de mascotas no entrega el nombre del dueño, así que dos mascotas con el mismo nombre no se distinguían. La lista muestra «Rocky (perro, n.º 1)».
+    4. Los errores de las líneas vienen anidados (`detalles[0].cantidad`). `errorLinea()` busca el mensaje de cada línea para mostrarlo bajo esa línea.
+- **Prueba (12 y 13-12-2026):**
+    - `npm run build` sin errores.
+    - Desde el origen del frontend, con `curl`: el preflight de CORS acepta credenciales y el header `X-CSRFToken`, la cookie `csrftoken` es legible, y login, `me`, servicios activos, mascotas y logout responden bien.
+    - Con el trabajo de Pablo y Jhon incluido, las 202 pruebas del backEnd pasan.
+    - En el navegador: [completar: qué se probó en cada pantalla, con veterinario1 y recepcion1, y la captura].
+- **Para mis compañeros:**
+    - Pablo y Jhon: para sus pantallas, seguir «Agregar la pantalla de una entidad» en `frontend/README.md`: carpeta en `src/paginas/`, rutas en `App.jsx` dentro de `<RutaProtegida>` y opción en el menú de `Layout.jsx`. `AtencionesLista.jsx` sirve de modelo para listado, filtros y paginación.
+    - Pablo: el commit «Semana 5 pablo» borró `docs/postman/huellitas.postman_collection.json` y lo cambió por la carpeta de Postman en formato `.yaml`. El enunciado pide una colección exportada en `docs/`: hay que exportarla de nuevo (*Export → Collection v2.1*) con ese nombre, que es el que citan el `README.md` y la bitácora.
+- **Próxima semana:** demostración final y defensa (Nota 2): probar el sistema completo con los dos roles, completar `defensa.md` con las preguntas de las semanas 5 y 6, capturas y tag `nota2`.
+- **Uso de IA:** se le pidió a Claude Code continuar con la semana 6. Como la base del frontend era de Pablo y aún no existía, preguntó cómo seguir y se eligió que hiciera la base y mis pantallas. Generó todo el código del frontend y el `README.md` del frontend, compiló el proyecto y comprobó con `curl` la conexión con el backEnd (CORS, CSRF y cookies). No pudo probar las pantallas en el navegador porque la extensión de Chrome no estaba conectada. Ajustó la lista de mascotas cuando llegó la API de Pablo. No se modificó a mano el código generado.
+
+### Pablo Allendes
+
+### Jhon Quirino
