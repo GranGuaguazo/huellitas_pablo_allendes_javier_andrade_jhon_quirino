@@ -8,6 +8,8 @@ import AtencionNueva from "./paginas/atenciones/AtencionNueva.jsx";
 import Inicio from "./paginas/Inicio.jsx";
 import Login from "./paginas/Login.jsx";
 import ReporteIngresos from "./paginas/reportes/ReporteIngresos.jsx";
+import ServicioFormulario from "./paginas/servicios/ServicioFormulario.jsx";
+import ServiciosLista from "./paginas/servicios/ServiciosLista.jsx";
 
 export default function App() {
   return (
@@ -23,6 +25,9 @@ export default function App() {
           <Route path="atenciones/:id" element={<AtencionDetalle />} />
           <Route path="reportes/ingresos" element={<ReporteIngresos />} />
           {/* Pantallas de las entidades maestras (Pablo y Jhon) */}
+          <Route path="servicios" element={<ServiciosLista />} />
+          <Route path="servicios/nuevo" element={<ServicioFormulario />} />
+          <Route path="servicios/:id" element={<ServicioFormulario />} />
         </Route>
       </Route>
 

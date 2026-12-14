@@ -39,10 +39,11 @@ src/
 │   ├── SesionContext.jsx  usuario, login, logout y recuperación con /auth/me/
 │   └── permisos.js        qué puede hacer cada rol (igual que crear_roles)
 ├── componentes/           Layout (menú, usuario y rol), RutaProtegida, Mensaje,
-│                          ErrorCampo, Paginacion, Cargando, EstadoAtencion
+│                          ErrorCampo, Paginacion, Cargando, EstadoAtencion, EstadoServicio
 ├── paginas/
 │   ├── Login.jsx · Inicio.jsx
 │   ├── atenciones/        listado, nueva (con líneas de detalle) y detalle (cambio de estado)
+│   ├── servicios/         listado con búsqueda y filtro, crear, editar, suspender y eliminar
 │   └── reportes/          ingresos por servicio
 ├── formato.js             pesos chilenos, fechas y nombres de estados
 ├── estilos.css
@@ -60,4 +61,4 @@ src/
 2. Agregar las rutas en `App.jsx`, dentro de `<RutaProtegida>`, y la opción del menú en `componentes/Layout.jsx` (`MENU`).
 3. Si cambian los permisos de un rol, actualizar `sesion/permisos.js` para que coincida con `crear_roles`.
 
-Pantallas pendientes: **dueños y mascotas** (Pablo) y **servicios** (Jhon). El formulario de nueva atención ya usa `GET /api/mascotas/` para elegir la mascota; si esa API no respondiera (404), pide el número de la mascota.
+Pantallas pendientes: **dueños y mascotas** (Pablo). **Servicios** (Jhon) está en `src/paginas/servicios/`. El formulario de nueva atención ya usa `GET /api/mascotas/` para elegir la mascota; si esa API no respondiera (404), pide el número de la mascota.

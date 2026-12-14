@@ -25,6 +25,12 @@ export default function Inicio() {
             <span>Buscar, ver el detalle y cambiar el estado</span>
           </Link>
         )}
+        {puede("ver", "servicios") && (
+          <Link className="acceso" to="/servicios">
+            <strong>Servicios</strong>
+            <span>{puede("cambiar", "servicios") ? "Catálogo, precios y servicios suspendidos" : "Catálogo y precios vigentes"}</span>
+          </Link>
+        )}
         {puede("ver", "reportes") && (
           <Link className="acceso" to="/reportes/ingresos">
             <strong>Reporte de ingresos</strong>
