@@ -4,7 +4,7 @@
 | ------------------------------------- | ------- |
 | G02 · Clínica veterinaria «Huellitas» | _P2-C2_ |
 
-**URL del repositorio:** https://github.com/GranGuaguazo/huellitas
+**URL del repositorio:** https://github.com/GranGuaguazo/huellitas_pablo_allendes_javier_andrade_jhon_quirino
 
 | Integrante     | Usuario git  | Entidad o entidades a cargo (todas sus capas y su pantalla)                                                                            | Firma |
 | -------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ----- |
