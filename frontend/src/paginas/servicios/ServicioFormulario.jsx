@@ -180,7 +180,7 @@ export default function ServicioFormulario() {
           </label>
           <label>
             Precio (pesos)
-            <input name="precio" type="number" min="0" step="1" value={datos.precio} onChange={cambiar} placeholder="Ej.: 15000" required />
+            <input name="precio" type="number" min="0" step="0.01" value={datos.precio} onChange={cambiar} placeholder="Ej.: 15000" required />
             <ErrorCampo error={error} campo="precio" />
           </label>
         </div>

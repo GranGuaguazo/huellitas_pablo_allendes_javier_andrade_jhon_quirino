@@ -272,7 +272,7 @@ class ServicioEnUso(EnUso):
     def __init__(self, servicio_id: int):
         super().__init__(
             f"No se puede eliminar el servicio {servicio_id}: se usa en atenciones. "
-            "Desactívelo en su lugar."
+            "Suspéndalo en su lugar."
         )
 
 
