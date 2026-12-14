@@ -9,6 +9,8 @@ import { useSesion } from "../sesion/SesionContext.jsx";
 const MENU = [
   { a: "/", texto: "Inicio", fin: true },
   { a: "/atenciones", texto: "Atenciones", recurso: "atenciones" },
+  { a: "/duenos", texto: "Dueños", recurso: "duenos" },
+  { a: "/mascotas", texto: "Mascotas", recurso: "mascotas" },
   { a: "/servicios", texto: "Servicios", recurso: "servicios" },
   { a: "/reportes/ingresos", texto: "Reporte de ingresos", recurso: "reportes" },
 ];

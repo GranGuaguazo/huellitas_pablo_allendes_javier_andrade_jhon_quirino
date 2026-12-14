@@ -25,6 +25,18 @@ export default function Inicio() {
             <span>Buscar, ver el detalle y cambiar el estado</span>
           </Link>
         )}
+        {puede("ver", "duenos") && (
+          <Link className="acceso" to="/duenos">
+            <strong>Dueños</strong>
+            <span>Registrar clientes y ver sus mascotas</span>
+          </Link>
+        )}
+        {puede("ver", "mascotas") && (
+          <Link className="acceso" to="/mascotas">
+            <strong>Mascotas</strong>
+            <span>Ficha de cada mascota y sus atenciones</span>
+          </Link>
+        )}
         {puede("ver", "servicios") && (
           <Link className="acceso" to="/servicios">
             <strong>Servicios</strong>

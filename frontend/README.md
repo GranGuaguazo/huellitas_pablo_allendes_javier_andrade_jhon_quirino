@@ -43,6 +43,8 @@ src/
 ├── paginas/
 │   ├── Login.jsx · Inicio.jsx
 │   ├── atenciones/        listado, nueva (con líneas de detalle) y detalle (cambio de estado)
+│   ├── duenos/            listado con búsqueda y comuna, crear, editar y eliminar; la ficha muestra sus mascotas
+│   ├── mascotas/          listado con búsqueda, especie y dueño, crear, editar y eliminar; la ficha muestra sus atenciones
 │   ├── servicios/         listado con búsqueda y filtro, crear, editar, suspender y eliminar
 │   └── reportes/          ingresos por servicio
 ├── formato.js             pesos chilenos, fechas y nombres de estados
@@ -61,4 +63,4 @@ src/
 2. Agregar las rutas en `App.jsx`, dentro de `<RutaProtegida>`, y la opción del menú en `componentes/Layout.jsx` (`MENU`).
 3. Si cambian los permisos de un rol, actualizar `sesion/permisos.js` para que coincida con `crear_roles`.
 
-Pantallas pendientes: **dueños y mascotas** (Pablo). **Servicios** (Jhon) está en `src/paginas/servicios/`. El formulario de nueva atención ya usa `GET /api/mascotas/` para elegir la mascota; si esa API no respondiera (404), pide el número de la mascota.
+Las pantallas de **dueños y mascotas** están en `src/paginas/duenos/` y `src/paginas/mascotas/`, y **servicios** en `src/paginas/servicios/`. El formulario de nueva atención ya usa `GET /api/mascotas/` para elegir la mascota; si esa API no respondiera (404), pide el número de la mascota.
