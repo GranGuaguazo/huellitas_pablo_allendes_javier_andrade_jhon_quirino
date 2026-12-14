@@ -301,6 +301,7 @@ Una entrada por semana y por integrante: qué hizo, en qué archivos, qué probl
         - **Nueva atención:** agregar y quitar líneas, total antes de guardar, guardado y mensaje de error del backEnd junto al campo.
         - **Detalle y reporte:** cambio de estado con los botones de las transiciones permitidas, eliminación con confirmación y reporte de ingresos por servicio.
         - Falta probar en el navegador con `recepcion1` (que no aparezca «Eliminar»); el 403 de recepción sí está probado en Postman.
+        - Capturas: `docs/capturas/evidencia_pantalla_veterinario_javier.png` (inicio con el usuario y el rol en la barra), `docs/capturas/evidencia_frontend_atenciones_javier.png` (listado de atenciones con los datos de Oracle, filtros y paginación) y `docs/capturas/evidencia_reportes_javier.png` (reporte de ingresos del 01-12-2026 al 14-12-2026, sin atenciones pagadas en ese rango).
 - **Para mis compañeros:**
     - Pablo y Jhon: para sus pantallas, seguir «Agregar la pantalla de una entidad» en `frontend/README.md`: carpeta en `src/paginas/`, rutas en `App.jsx` dentro de `<RutaProtegida>` y opción en el menú de `Layout.jsx`. `AtencionesLista.jsx` sirve de modelo para listado, filtros y paginación.
     - Pablo: el commit «Semana 5 pablo» borró `docs/postman/huellitas.postman_collection.json` y lo cambió por la carpeta de Postman en formato `.yaml`. El enunciado pide una colección exportada en `docs/`: hay que exportarla de nuevo (*Export → Collection v2.1*) con ese nombre, que es el que citan el `README.md` y la bitácora.
