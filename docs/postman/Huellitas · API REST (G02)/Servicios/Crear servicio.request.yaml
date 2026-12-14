@@ -1,0 +1,36 @@
+$kind: http-request
+description: "Anexo B n.º 4. Esperado: 201. El código (formato AAA-00) se genera al azar para poder repetir la colección."
+url: "{{baseUrl}}/servicios/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "codigo": "{{servicio_codigo}}",
+      "nombre": "Control postoperatorio {{servicio_codigo}}",
+      "descripcion": "Revisión de puntos y herida (Postman)",
+      "precio": 14000,
+      "activo": true
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      // Código nuevo en cada ejecución, con el formato AAA-00
+      const letra = () => "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.floor(Math.random() * 26)];
+      const codigo = "Z" + letra() + letra() + "-" + String(Math.floor(Math.random() * 100)).padStart(2, "0");
+      pm.collectionVariables.set("servicio_codigo", codigo);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 201", () => pm.response.to.have.status(201));
+      const j = pm.response.json();
+      pm.collectionVariables.set("servicio_id", j.id);
+      pm.test("Devuelve el servicio creado", () => {
+        pm.expect(j.codigo).to.eql(pm.collectionVariables.get("servicio_codigo"));
+        pm.expect(j.precio).to.eql(14000);
+        pm.expect(j.activo).to.be.true;
+      });
+    language: text/javascript
+order: 2000

@@ -21,6 +21,10 @@ variables:
   dueno_email: ""
   mascota_id: ""
   mascota_con_atenciones_id: ""
+  token_api: ""
+  servicio_id: ""
+  servicio_codigo: ""
+  servicio_usado_id: ""
 scripts:
   - type: http:beforeRequest
     code: |-

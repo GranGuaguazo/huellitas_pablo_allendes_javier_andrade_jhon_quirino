@@ -1,0 +1,21 @@
+$kind: http-request
+description: "Anexo B n.º 2. Esperado: 400 con el formato común de errores y sin cookie de sesión."
+url: "{{baseUrl}}/auth/login/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "{{usuario_veterinario}}",
+      "password": "no-es-la-clave"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 400", () => pm.response.to.have.status(400));
+      pm.test("Error con formato uniforme", () => { const e = pm.response.json(); pm.expect(e).to.have.keys("mensaje", "campo", "errores"); });
+      pm.test("No entrega cookie de sesión", () => pm.expect(pm.response.cookies.has("auth_token")).to.be.false);
+    language: text/javascript
+order: 2500

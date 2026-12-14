@@ -1,0 +1,10 @@
+$kind: http-request
+description: "Anexo B n.º 15. Esperado: 204 (el servicio creado no está en ninguna atención)."
+url: "{{baseUrl}}/servicios/{{servicio_id}}/"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 204", () => pm.response.to.have.status(204));
+    language: text/javascript
+order: 16000

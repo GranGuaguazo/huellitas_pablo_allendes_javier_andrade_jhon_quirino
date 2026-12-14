@@ -4,7 +4,7 @@ Proyecto final de **Back End** (INACAP 2026): backEnd con arquitectura hexagonal
 
 La clínica registra a los dueños, sus mascotas y las atenciones, en las que se aplican uno o más servicios (consulta, vacuna, desparasitación). La entidad principal es **atenciones**, con los estados `agendada → realizada → pagada` y `agendada → cancelada`.
 
-> **Estado del repositorio: Semana 3 terminada · Semana 4: revisión del backEnd (Nota 1)**
+> **Estado del repositorio: Semana 5 terminada · Semana 6: frontend React + Vite en curso**
 
 ### Qué se hizo en la Semana 1
 
@@ -37,7 +37,7 @@ La clínica registra a los dueños, sus mascotas y las atenciones, en las que se
 - Colección de Postman en `docs/`: cada integrante agrega las peticiones de sus entidades.
 
 **Semana 6 · Frontend React + Vite.**
-- Estructura: login, layout, rutas protegidas y `api.js`, que envía la cookie y el header `X-CSRFToken` (Pablo).
+- Estructura: login, layout, rutas protegidas y `api.js`, que envía la cookie y el header `X-CSRFToken` (Javier; estaba asignada a Pablo y se acordó que la hiciera Javier).
 - Una pantalla por entidad, a cargo de quien hizo su backEnd: atenciones con detalle y reporte (Javier), dueños y mascotas (Pablo), servicios (Jhon).
 - La interfaz muestra u oculta acciones según el rol que entrega `/api/auth/me/`.
 
@@ -162,7 +162,7 @@ Datos inválidos → 400 (con `errores` por campo, por ejemplo `detalles[0].cant
 
 **Paginación.** `?page=2` con `PAGE_SIZE` resultados (10, en `settings.py`); el cliente puede pedir otro tamaño con `?page_size=5` (máximo 100). La respuesta es `{"count", "next", "previous", "results"}`.
 
-**Colección de Postman.** `docs/postman/huellitas.postman_collection.json` (Anexo B). Importarla en Postman (*Import*) y ejecutarla completa con el *Collection Runner*, con el servidor en `localhost:8000`, los datos de ejemplo cargados y los usuarios de `crear_roles` con la contraseña de la variable `clave`. Cada petición trae un test con el código esperado. Cada integrante agrega una carpeta con las peticiones de sus entidades, entre «0 · Sesión» y «9 · Cerrar sesión». Al ejecutarla queda una atención `cancelada` de prueba por cada corrida (una atención cancelada no se puede eliminar). Antes de la primera ejecución: `python manage.py migrate`, `python manage.py crear_roles` y cambiar la contraseña de `veterinario1` y `recepcion1` a la de la variable `clave` con `python manage.py changepassword <usuario>`, porque `crear_roles` las crea al azar. Si se ejecuta solo una carpeta, correr antes «9 · Cerrar sesión»: Postman guarda la cookie del login anterior y «Listar atenciones sin sesión» respondería 200 en vez de 401. La carpeta «Servicios (Jhon)» crea su propio servicio y lo elimina al final, y usa el servicio 1 como servicio en uso, así que debe correr después de «Atenciones (Javier)». La carpeta «Dueños y mascotas (Pablo)» crea su propio dueño y su propia mascota y los elimina al final; usa a Rocky, de los datos de ejemplo, para probar el borrado protegido.
+**Colección de Postman.** `docs/postman/huellitas.postman_collection.json` (Anexo B). Importarla en Postman (*Import*) y ejecutarla completa con el *Collection Runner*, con el servidor en `localhost:8000`, los datos de ejemplo cargados y los usuarios de `crear_roles` con la contraseña de la variable `clave`. Cada petición trae un test con el código esperado. Cada integrante agrega una carpeta con las peticiones de sus entidades, entre «0 · Sesión» y «9 · Cerrar sesión». Al ejecutarla queda una atención `cancelada` de prueba por cada corrida (una atención cancelada no se puede eliminar). Antes de la primera ejecución: `python manage.py migrate`, `python manage.py crear_roles` y cambiar la contraseña de `veterinario1` y `recepcion1` a la de la variable `clave` con `python manage.py changepassword <usuario>`, porque `crear_roles` las crea al azar. Si se ejecuta solo una carpeta, correr antes «9 · Cerrar sesión»: Postman guarda la cookie del login anterior y «Listar atenciones sin sesión» respondería 200 en vez de 401. La carpeta «Servicios» crea su propio servicio con un código al azar y lo elimina al final; busca `CON-01`, que está en atenciones de los datos de ejemplo, para probar el borrado protegido, y prueba el header `Authorization: Token`. La carpeta «Dueños y mascotas (Pablo)» crea su propio dueño y su propia mascota y los elimina al final; usa a Rocky, de los datos de ejemplo, para probar el borrado protegido.
 
 **Para agregar las vistas de una entidad** (como en `api/views_atenciones.py`):
 1. En `api/serializers_<entidad>.py`, un serializer de entrada y uno de salida (sin `ModelSerializer`) y uno de filtros para el listado.
@@ -179,7 +179,7 @@ Datos inválidos → 400 (con `errores` por campo, por ejemplo `detalles[0].cant
 | 2 | Capas hexagonales de las entidades maestras | ✅ Listo |
 | 3 | Entidad principal, reglas R1–R3, admin, roles y autenticación | ✅ Listo |
 | 4 | Revisión del backEnd terminado (Nota 1) · tag `nota1` | En curso |
-| 5 | API RESTful completa, reporte y Postman | En curso |
+| 5 | API RESTful completa, reporte y Postman | ✅ Listo |
 | 6 | Frontend React + Vite | En curso |
 | 7 | Demostración final y defensa (Nota 2) · tag `nota2` | Pendiente |
 

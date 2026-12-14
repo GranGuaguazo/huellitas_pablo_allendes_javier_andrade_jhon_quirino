@@ -77,6 +77,22 @@
     {
       "key": "mascota_con_atenciones_id",
       "value": ""
+    },
+    {
+      "key": "token_api",
+      "value": ""
+    },
+    {
+      "key": "servicio_id",
+      "value": ""
+    },
+    {
+      "key": "servicio_codigo",
+      "value": ""
+    },
+    {
+      "key": "servicio_usado_id",
+      "value": ""
     }
   ],
   "item": [
@@ -127,6 +143,42 @@
           ]
         },
         {
+          "name": "Login con contraseña incorrecta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login/",
+            "description": "Anexo B n.º 2. Esperado: 400 con el formato común de errores y sin cookie de sesión.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{usuario_veterinario}}\",\n  \"password\": \"no-es-la-clave\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); });",
+                  "pm.test(\"No entrega cookie de sesión\", () => pm.expect(pm.response.cookies.has(\"auth_token\")).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Login veterinario",
           "request": {
             "method": "POST",
@@ -163,9 +215,34 @@
               }
             }
           ]
+        },
+        {
+          "name": "Quién soy con sesión",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/me/",
+            "description": "Anexo B n.º 3. Esperado: 200 con usuario y rol."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Usuario y rol del veterinario\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.username).to.eql(pm.collectionVariables.get(\"usuario_veterinario\"));",
+                  "  pm.expect(j.rol).to.eql(\"veterinario\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ],
-      "description": "Peticiones mínimas para iniciar sesión. Las de autenticación completas (Anexo B 2, 3 y 17) son de Jhon."
+      "description": "Sesión: listar sin sesión (401), CSRF, login incorrecto (400), login correcto (200) y «quién soy» (200). El logout (Anexo B 17) está en «9 · Cerrar sesión»."
     },
     {
       "name": "Atenciones (Javier)",
@@ -1331,6 +1408,539 @@
         }
       ],
       "description": "Dueños y mascotas. Se ejecuta en orden con el Collection Runner, después de la carpeta 0. Crea su propio dueño y su propia mascota y los elimina al final; usa a Rocky (con atenciones) para probar el borrado protegido."
+    },
+    {
+      "name": "Servicios",
+      "item": [
+        {
+          "name": "Login veterinario (para servicios)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login/",
+            "description": "Anexo B n.º 2. Esperado: 200 y cookie auth_token. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{usuario_veterinario}}\",\n  \"password\": \"{{clave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Cookie auth_token HttpOnly, sin token en el JSON\", () => {",
+                  "  pm.expect(pm.cookies.has(\"auth_token\")).to.be.true;",
+                  "  pm.expect(pm.response.json()).to.not.have.property(\"token\");",
+                  "});",
+                  "// Postman sí puede leer la cookie HttpOnly: se guarda el token para",
+                  "// probar después el header Authorization: Token",
+                  "pm.collectionVariables.set(\"token_api\", pm.cookies.get(\"auth_token\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear servicio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/servicios/",
+            "description": "Anexo B n.º 4. Esperado: 201. El código (formato AAA-00) se genera al azar para poder repetir la colección.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{servicio_codigo}}\",\n  \"nombre\": \"Control postoperatorio {{servicio_codigo}}\",\n  \"descripcion\": \"Revisión de puntos y herida (Postman)\",\n  \"precio\": 14000,\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Código nuevo en cada ejecución, con el formato AAA-00",
+                  "const letra = () => \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\"[Math.floor(Math.random() * 26)];",
+                  "const codigo = \"Z\" + letra() + letra() + \"-\" + String(Math.floor(Math.random() * 100)).padStart(2, \"0\");",
+                  "pm.collectionVariables.set(\"servicio_codigo\", codigo);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set(\"servicio_id\", j.id);",
+                  "pm.test(\"Devuelve el servicio creado\", () => {",
+                  "  pm.expect(j.codigo).to.eql(pm.collectionVariables.get(\"servicio_codigo\"));",
+                  "  pm.expect(j.precio).to.eql(14000);",
+                  "  pm.expect(j.activo).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear servicio con código de formato inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/servicios/",
+            "description": "Anexo B n.º 5. Esperado: 400 con campo codigo (debe ser AAA-00).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"VACUNA1\",\n  \"nombre\": \"Servicio con código inválido\",\n  \"precio\": 5000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(\"codigo\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear servicio con precio negativo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/servicios/",
+            "description": "Anexo B n.º 5. Esperado: 400 con campo precio (precio ≥ 0).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"NEG-01\",\n  \"nombre\": \"Servicio con precio negativo\",\n  \"precio\": -500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(\"precio\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear servicio con código repetido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/servicios/",
+            "description": "Anexo B n.º 6. Esperado: 409 con campo codigo (uq_servicios_codigo).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{servicio_codigo}}\",\n  \"nombre\": \"Otro servicio {{servicio_codigo}}\",\n  \"precio\": 9000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(\"codigo\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener servicio creado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/servicios/{{servicio_id}}/",
+            "description": "Esperado: 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es el servicio creado\", () => pm.expect(String(pm.response.json().id)).to.eql(String(pm.collectionVariables.get(\"servicio_id\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener servicio inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/servicios/999999/",
+            "description": "Anexo B n.º 7. Esperado: 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar servicios con búsqueda, filtro y página 2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/servicios/?buscar=a&activo=true&page=2&page_size=2",
+            "description": "Anexo B n.º 8. Esperado: 200 paginado. Busca «a» en código o nombre, solo servicios activos, 2 por página."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Página 2 de los servicios activos\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.keys(\"count\", \"next\", \"previous\", \"results\");",
+                  "  pm.expect(j.previous).to.not.eql(null);",
+                  "  pm.expect(j.results.length).to.be.within(1, 2);",
+                  "  j.results.forEach(s => pm.expect(s.activo).to.be.true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar servicio (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/servicios/{{servicio_id}}/",
+            "description": "Anexo B n.º 9. Esperado: 200 con el precio nuevo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{servicio_codigo}}\",\n  \"nombre\": \"Control postoperatorio {{servicio_codigo}}\",\n  \"descripcion\": \"Revisión de puntos y herida (Postman)\",\n  \"precio\": 16000,\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Precio actualizado\", () => pm.expect(pm.response.json().precio).to.eql(16000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar CON-01 (usado en atenciones)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/servicios/?buscar=CON-01",
+            "description": "Esperado: 200. Guarda el id de la consulta general, que está en el detalle de atenciones de los datos de ejemplo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const s = pm.response.json().results.find(x => x.codigo === \"CON-01\");",
+                  "pm.test(\"Encuentra CON-01\", () => pm.expect(s).to.not.be.undefined);",
+                  "pm.collectionVariables.set(\"servicio_usado_id\", s.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar servicio usado en atenciones",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/servicios/{{servicio_usado_id}}/",
+            "description": "Anexo B n.º 10. Esperado: 409 (borrado protegido: el servicio está en el detalle de atenciones)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login recepción (para servicios)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login/",
+            "description": "Anexo B n.º 2. Esperado: 200 y cookie auth_token. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{usuario_recepcion}}\",\n  \"password\": \"{{clave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Cookie auth_token HttpOnly, sin token en el JSON\", () => {",
+                  "  pm.expect(pm.cookies.has(\"auth_token\")).to.be.true;",
+                  "  pm.expect(pm.response.json()).to.not.have.property(\"token\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recepción intenta cambiar el precio",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/servicios/{{servicio_id}}/",
+            "description": "Anexo B n.º 14. Esperado: 403 (recepción no cambia precios de servicios).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"precio\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recepción intenta eliminar un servicio",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/servicios/{{servicio_id}}/",
+            "description": "Anexo B n.º 14. Esperado: 403."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Error con formato uniforme\", () => { const e = pm.response.json(); pm.expect(e).to.have.keys(\"mensaje\", \"campo\", \"errores\"); pm.expect(e.campo).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Quién soy con header Authorization",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{token_api}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me/",
+            "description": "Esperado: 200 como veterinario1. La cookie es de recepción, pero el header Authorization: Token lleva el token del veterinario (guardado en su login): la API usa el header, así que funciona sin cookies, como en Postman o una app móvil."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde como el dueño del token, no de la cookie\", () => {",
+                  "  pm.expect(pm.response.json().username).to.eql(pm.collectionVariables.get(\"usuario_veterinario\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login veterinario (de nuevo, servicios)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login/",
+            "description": "Anexo B n.º 2. Esperado: 200 y cookie auth_token. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{usuario_veterinario}}\",\n  \"password\": \"{{clave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Cookie auth_token HttpOnly, sin token en el JSON\", () => {",
+                  "  pm.expect(pm.cookies.has(\"auth_token\")).to.be.true;",
+                  "  pm.expect(pm.response.json()).to.not.have.property(\"token\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar servicio libre",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/servicios/{{servicio_id}}/",
+            "description": "Anexo B n.º 15. Esperado: 204 (el servicio creado no está en ninguna atención)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Servicios (entidad de Jhon). Se ejecuta en orden con el Collection Runner, después de la carpeta 0. Crea su propio servicio con un código al azar y lo elimina al final; usa CON-01 (con atenciones) para probar el borrado protegido y prueba el header Authorization: Token."
     },
     {
       "name": "9 · Cerrar sesión",

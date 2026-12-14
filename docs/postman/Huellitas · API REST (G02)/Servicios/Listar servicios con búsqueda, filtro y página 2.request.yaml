@@ -1,0 +1,17 @@
+$kind: http-request
+description: "Anexo B n.º 8. Esperado: 200 paginado. Busca «a» en código o nombre, solo servicios activos, 2 por página."
+url: "{{baseUrl}}/servicios/?buscar=a&activo=true&page=2&page_size=2"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 200", () => pm.response.to.have.status(200));
+      pm.test("Página 2 de los servicios activos", () => {
+        const j = pm.response.json();
+        pm.expect(j).to.have.keys("count", "next", "previous", "results");
+        pm.expect(j.previous).to.not.eql(null);
+        pm.expect(j.results.length).to.be.within(1, 2);
+        j.results.forEach(s => pm.expect(s.activo).to.be.true);
+      });
+    language: text/javascript
+order: 7000

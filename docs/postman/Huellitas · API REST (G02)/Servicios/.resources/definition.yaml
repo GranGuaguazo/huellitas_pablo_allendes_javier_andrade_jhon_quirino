@@ -1,0 +1,3 @@
+$kind: collection
+description: "Servicios (entidad de Jhon). Se ejecuta en orden con el Collection Runner, después de la carpeta 0. Crea su propio servicio con un código al azar y lo elimina al final; usa CON-01 (con atenciones) para probar el borrado protegido y prueba el header Authorization: Token."
+order: 4500

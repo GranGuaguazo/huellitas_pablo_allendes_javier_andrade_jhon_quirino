@@ -1,0 +1,23 @@
+$kind: http-request
+description: "Anexo B n.º 9. Esperado: 200 con el precio nuevo."
+url: "{{baseUrl}}/servicios/{{servicio_id}}/"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "codigo": "{{servicio_codigo}}",
+      "nombre": "Control postoperatorio {{servicio_codigo}}",
+      "descripcion": "Revisión de puntos y herida (Postman)",
+      "precio": 16000,
+      "activo": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 200", () => pm.response.to.have.status(200));
+      pm.test("Precio actualizado", () => pm.expect(pm.response.json().precio).to.eql(16000));
+    language: text/javascript
+order: 8000

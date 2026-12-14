@@ -1,0 +1,15 @@
+$kind: http-request
+description: "Esperado: 200 como veterinario1. La cookie es de recepción, pero el header Authorization: Token lleva el token del veterinario (guardado en su login): la API usa el header, así que funciona sin cookies, como en Postman o una app móvil."
+url: "{{baseUrl}}/auth/me/"
+method: GET
+headers:
+  Authorization: "Token {{token_api}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 200", () => pm.response.to.have.status(200));
+      pm.test("Responde como el dueño del token, no de la cookie", () => {
+        pm.expect(pm.response.json().username).to.eql(pm.collectionVariables.get("usuario_veterinario"));
+      });
+    language: text/javascript
+order: 14000

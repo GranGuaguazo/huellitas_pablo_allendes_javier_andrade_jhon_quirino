@@ -1,0 +1,13 @@
+$kind: http-request
+description: "Esperado: 200. Guarda el id de la consulta general, que está en el detalle de atenciones de los datos de ejemplo."
+url: "{{baseUrl}}/servicios/?buscar=CON-01"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Responde 200", () => pm.response.to.have.status(200));
+      const s = pm.response.json().results.find(x => x.codigo === "CON-01");
+      pm.test("Encuentra CON-01", () => pm.expect(s).to.not.be.undefined);
+      pm.collectionVariables.set("servicio_usado_id", s.id);
+    language: text/javascript
+order: 9000
