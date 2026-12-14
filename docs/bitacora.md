@@ -51,6 +51,8 @@ Una entrada por semana y por integrante: qué hizo, en qué archivos, qué probl
       DETALLE_ATENCION   8 filas
     ```
 
+    Captura: `docs/capturas/evidencia_tablas_javier.png` (`user_tables` con las 5 tablas en mi esquema de FreeSQL).
+
     Pablo Allendes: _(16-11-2026)_
 
     ```
@@ -64,6 +66,8 @@ Una entrada por semana y por integrante: qué hizo, en qué archivos, qué probl
       ATENCIONES         5 filas
       DETALLE_ATENCION   8 filas
     ```
+
+    Captura: `docs/capturas/evidencia_tablas_pablo.png` (`user_tables` con las 5 tablas en su esquema de FreeSQL).
 
     Jhon Quirino: _(16-11-2026)_
 
@@ -129,7 +133,7 @@ Una entrada por semana y por integrante: qué hizo, en qué archivos, qué probl
 - **Decisiones de diseño:**
     1. `ActualizarServicio` solo trata el código o el nombre como duplicado si pertenecen a **otro** servicio; así se puede guardar un servicio con su propio código.
     2. `EliminarServicio` recibe también el repositorio de detalle de atenciones y usa `existe_con_servicio()` (de Javier): un servicio usado en una atención no se elimina, se desactiva (`activo = 0`), que es la base de la regla R2.
-- **Prueba:** `python -m unittest veterinaria.tests.test_servicios -v` (14 pruebas, sin Django ni Oracle) y `python manage.py probar_servicios` contra mi esquema de FreeSQL: crear, obtener, listar con filtros, actualizar, duplicados, código inválido, precio negativo, no encontrado, borrado protegido (CON-01 está en atenciones) y eliminar uno libre; todo dentro de una transacción que se revirtió. Capturas: `docs/capturas/evidencia_servicios_oracle_jhon.png` y `docs/capturas/evidencia_pruebas_servicios_jhon.png`.
+- **Prueba:** `python -m unittest veterinaria.tests.test_servicios -v` (14 pruebas, sin Django ni Oracle) y `python manage.py probar_servicios` contra mi esquema de FreeSQL: crear, obtener, listar con filtros, actualizar, duplicados, código inválido, precio negativo, no encontrado, borrado protegido (CON-01 está en atenciones) y eliminar uno libre; todo dentro de una transacción que se revirtió. Capturas: `docs/capturas/evidencia_servicios_oracle_jhon.png` y `docs/capturas/evidencia_pruebas_servicios_jhon.png`; `docs/capturas/evidencia_servicios_rollback_jhon.png` muestra que después de la prueba `SELECT COUNT(*) FROM servicios` sigue dando 7, es decir, la transacción se revirtió.
 - **Para mis compañeros:** `ServicioModel` ya existe, así que Javier puede cambiar `servicio_id` a `ForeignKey(db_column="servicio_id")`, y `ObtenerServicio` sirve para validar en R2 que el servicio esté activo.
 - **Próxima semana:** autenticación de la API (login, logout, `/api/auth/me/` con cookie HttpOnly y CSRF).
 - **Uso de IA:** se usó Claude (chat) para generar el código de servicios capa por capa y para diagnosticar los errores de ruta. Cada capa se comprobó con comandos en la terminal, con las 14 pruebas unitarias y con la prueba real contra Oracle.
@@ -171,7 +175,9 @@ Una entrada por semana y por integrante: qué hizo, en qué archivos, qué probl
 * **Problema y solución:**
 
   1. *(completar con un problema REAL que tuviste al ejecutar `migrate`, `crear\\\_roles` o al entrar al panel, y cómo lo resolviste)*
-* **Prueba:** *(completar: qué viste en `/admin/` con cada usuario; por ejemplo, que `recepcion1` no puede agregar servicios y que `veterinario1` sí. Agrega tus capturas en `docs/capturas/`)*
+* **Prueba:** *(completar: qué viste en `/admin/` con cada usuario)*
+
+  * Capturas: `docs/capturas/evidencia_admin_recepcion_pablo.png` (`recepcion1` en el listado de dueños: «Servicios» aparece sin «Añadir» y no hay acciones de borrado) y `docs/capturas/evidencia_admin_veterinario_pablo.png` (`veterinario1` en el listado de atenciones, con el filtro por estado y la atención 6 recién agregada; «Servicios» sí tiene «Añadir»).
 * **Próxima semana:** *(completar según el reparto)*
 * **Uso de IA:** se usó Claude (chat) para generar `admin.py` y `crear\\\_roles.py`
 
@@ -238,7 +244,7 @@ Una entrada por semana y por integrante: qué hizo, en qué archivos, qué probl
     2. El serializer no puede revisar el dígito verificador del RUT sin repetir el algoritmo del caso de uso. Se dejó una sola fuente de verdad: el serializer revisa que los campos lleguen con el tipo y el largo correctos, y el caso de uso revisa el formato del RUT, el email, la especie, el sexo y la fecha. Un `RutInvalido` igual responde 400 con el campo `rut`.
     3. Para repetir la colección de Postman sin chocar con el RUT y el email únicos, la petición «Crear dueño» genera en cada ejecución un RUT válido (módulo 11) y un email nuevo con un script previo. Se comprobó el generador con 2000 RUT, todos válidos. Cada ejecución elimina al final el dueño y la mascota que creó.
     4. Para probar el borrado protegido de mascotas, la colección busca a Rocky (que tiene atenciones en los datos de ejemplo) y guarda su id en una variable, en vez de suponer que su id es 1.
-- **Prueba:** `python manage.py test veterinaria.tests.test_api_duenos_mascotas` (56 pruebas con repositorios falsos, sin Oracle: crear 201, formato inválido 400, RUT y email repetidos 409, inexistente 404, borrado protegido 409, borrar libre 204, recepción 403 y paginación).
+- **Prueba:** `python manage.py test veterinaria.tests.test_api_duenos_mascotas` (56 pruebas con repositorios falsos, sin Oracle: crear 201, formato inválido 400, RUT y email repetidos 409, inexistente 404, borrado protegido 409, borrar libre 204, recepción 403 y paginación). Con el trabajo de todos, `python manage.py test veterinaria` corre las 202 pruebas sin fallas: captura en `docs/capturas/evidencia_test_pablo.png`. La carpeta «Dueños y mascotas (Pablo)» abierta en Postman (petición «Actualizar dueño (PUT)» con su test) está en `docs/capturas/evidencia_postman_runner_pablo.png`.
 - **Próxima semana:** estructura del frontend React + Vite (login, layout, rutas protegidas y `api.js`) y la pantalla de dueños y mascotas.
 - **Uso de IA:** se usó Claude (chat) para generar los serializers, las vistas, las pruebas y la carpeta de Postman siguiendo el patrón de la API de servicios y de atenciones. Se comprobó con las pruebas de la API y recorriendo las 20 peticiones de Postman contra la API con repositorios falsos.
 
